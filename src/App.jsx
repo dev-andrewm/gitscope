@@ -1,12 +1,11 @@
 import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
-  addWatchlistItem,
   fetchProject,
   fetchProjects,
   fetchStats,
   fetchWatchlist,
-  removeWatchlistItem,
 } from "./lib/api";
+import { useWatchlistAction } from "./hooks/useWatchlistAction.js";
 
 function formatCompact(value) {
   return new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(value);
@@ -14,7 +13,7 @@ function formatCompact(value) {
 
 function StatCard({ label, value, note }) {
   return (
-    <article className="stat-card">
+    <article className="stats__card stat-card">
       <p>{label}</p>
       <strong>{value}</strong>
       <p>{note}</p>
@@ -25,7 +24,7 @@ function StatCard({ label, value, note }) {
 function ProjectCard({ project, active, saved, onSelect }) {
   return (
     <article
-      className={`project-card ${active ? "is-active" : ""}`}
+      className={`project-card radar-card ${active ? "is-active radar-card--active" : ""}`}
       onClick={() => onSelect(project.id)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -36,36 +35,38 @@ function ProjectCard({ project, active, saved, onSelect }) {
       role="button"
       tabIndex={0}
     >
-      <div className="project-topline">
+      <div className="project-card__topline project-topline">
         <div>
           <h4>{project.repo_name}</h4>
-          <p className="project-meta">
+          <p className="project-card__meta project-meta">
             {project.owner_login} · {project.category} · {project.language}
           </p>
         </div>
-        <span className={`badge ${project.insight_tone}`}>{project.insight}</span>
+        <span className={`badge project-card__badge ${project.insight_tone}`}>
+          {project.insight}
+        </span>
       </div>
 
-      <p className="project-meta">{project.description}</p>
+      <p className="project-card__meta project-meta">{project.description}</p>
 
-      <div className="metric-strip">
-        <span className="tag">score {project.metrics.score}</span>
-        <span className="tag">+{project.growth_30d}% 30d</span>
-        <span className="tag">{formatCompact(project.stars_count)} stars</span>
-        <span className="tag">{project.updated_days_ago}d desde update</span>
+      <div className="project-card__metrics metric-strip">
+        <span className="tag pill pill--metric">score {project.metrics.score}</span>
+        <span className="tag pill pill--metric">+{project.growth_30d}% 30d</span>
+        <span className="tag pill pill--metric">{formatCompact(project.stars_count)} stars</span>
+        <span className="tag pill pill--metric">{project.updated_days_ago}d desde update</span>
       </div>
 
-      <div className="project-bottomline">
-        <div className="metric-strip">
+      <div className="project-card__bottomline project-bottomline">
+        <div className="project-card__topics metric-strip">
           {project.topics.slice(0, 3).map((topic) => (
-            <span className="signal-chip" key={topic}>
+            <span className="signal-chip project-card__topic" key={topic}>
               {topic}
             </span>
           ))}
         </div>
-        <div className="card-actions">
+        <div className="project-card__actions card-actions">
           <a
-            className="github-link"
+            className="github-link button-link button-link--github"
             href={project.html_url}
             target="_blank"
             rel="noreferrer"
@@ -73,41 +74,53 @@ function ProjectCard({ project, active, saved, onSelect }) {
           >
             Abrir no GitHub
           </a>
-          <span className="score-pill">{saved ? "salvo" : project.metrics.commercial}</span>
+          <span className="score-pill project-card__score-pill">
+            {saved ? "salvo" : project.metrics.commercial}
+          </span>
         </div>
       </div>
     </article>
   );
 }
 
-function DetailPanel({ project, saved, onToggleWatchlist }) {
+function DetailPanel({
+  project,
+  saved,
+  onToggleWatchlist,
+  isWatchlistPending,
+  pendingProjectId,
+}) {
   if (!project) {
     return (
-      <div className="detail-content empty-state">
+      <div className="detail__content detail-content empty-state">
         Escolha um projeto na lista para ver score, sinais detectados e acao sugerida.
       </div>
     );
   }
 
+  const isPending = isWatchlistPending && pendingProjectId === project.id;
+
   return (
-    <div className="detail-content">
-      <section className="detail-block">
-        <div className="detail-headline">
+    <div className="detail__content detail-content">
+      <section className="detail__block detail-block">
+        <div className="detail__headline detail-headline">
           <div>
             <p className="eyebrow">{project.category}</p>
             <h3>{project.repo_name}</h3>
-            <p className="detail-summary">{project.description}</p>
+            <p className="detail__summary detail-summary">{project.description}</p>
           </div>
-          <span className={`badge ${project.insight_tone}`}>{project.insight}</span>
+          <span className={`badge detail__badge ${project.insight_tone}`}>{project.insight}</span>
         </div>
-        <div className="detail-actions">
-          <div className="metric-strip">
-            <span className="tag">{project.owner_login}</span>
-            <span className="tag">confianca {Math.round(project.confidence * 100)}%</span>
+        <div className="detail__actions detail-actions">
+          <div className="detail__metrics metric-strip">
+            <span className="tag pill pill--metric">{project.owner_login}</span>
+            <span className="tag pill pill--metric">
+              confianca {Math.round(project.confidence * 100)}%
+            </span>
           </div>
-          <div className="detail-cta-group">
+          <div className="detail__cta detail-cta-group">
             <a
-              className="github-link github-link-strong"
+              className="github-link github-link-strong button-link button-link--github-strong"
               href={project.html_url}
               target="_blank"
               rel="noreferrer"
@@ -115,57 +128,64 @@ function DetailPanel({ project, saved, onToggleWatchlist }) {
               Ver repositorio
             </a>
             <button
-              className={`watch-button ${saved ? "is-saved" : ""}`}
+              className={`watch-button detail__watch-button ${saved ? "is-saved watch-button--saved" : ""}`}
               type="button"
-              onClick={() => onToggleWatchlist(project.id)}
+              disabled={isPending}
+              onClick={() => onToggleWatchlist(project.id, saved)}
             >
-              {saved ? "Remover da watchlist" : "Salvar na watchlist"}
+              {isPending
+                ? saved
+                  ? "Removendo..."
+                  : "Salvando..."
+                : saved
+                  ? "Remover da watchlist"
+                  : "Salvar na watchlist"}
             </button>
           </div>
         </div>
       </section>
 
-      <section className="detail-grid">
-        <article className="detail-metric">
+      <section className="detail__grid detail-grid">
+        <article className="detail__metric detail-metric">
           <span>Score total</span>
           <strong>{project.metrics.score}</strong>
         </article>
-        <article className="detail-metric">
+        <article className="detail__metric detail-metric">
           <span>Tracao</span>
           <strong>{project.metrics.traction}</strong>
         </article>
-        <article className="detail-metric">
+        <article className="detail__metric detail-metric">
           <span>Atividade</span>
           <strong>{project.metrics.activity}</strong>
         </article>
-        <article className="detail-metric">
+        <article className="detail__metric detail-metric">
           <span>Potencial comercial</span>
           <strong>{project.metrics.commercial}</strong>
         </article>
       </section>
 
-      <section className="detail-block">
+      <section className="detail__block detail-block">
         <h4>Por que apareceu</h4>
-        <ul className="detail-list">
+        <ul className="detail__list detail-list">
           {project.signals.map((signal) => (
             <li key={signal}>{signal}</li>
           ))}
         </ul>
       </section>
 
-      <section className="detail-block">
+      <section className="detail__block detail-block">
         <h4>Insight acionavel</h4>
-        <p className="detail-summary">{project.insight_note}</p>
-        <ul className="detail-list">
+        <p className="detail__summary detail-summary">{project.insight_note}</p>
+        <ul className="detail__list detail-list">
           {project.commercial_signals.map((signal) => (
             <li key={signal}>{signal}</li>
           ))}
         </ul>
       </section>
 
-      <section className="detail-block">
+      <section className="detail__block detail-block">
         <h4>Riscos a validar</h4>
-        <ul className="detail-list">
+        <ul className="detail__list detail-list">
           {project.risks.map((risk) => (
             <li key={risk}>{risk}</li>
           ))}
@@ -186,6 +206,7 @@ export default function App() {
   const [pageSize] = useState(20);
   const [totalProjects, setTotalProjects] = useState(0);
   const [stats, setStats] = useState(null);
+  const [freshness, setFreshness] = useState(null);
   const [detailProject, setDetailProject] = useState(null);
   const [watchlist, setWatchlist] = useState(new Set());
   const [availableFilters, setAvailableFilters] = useState({
@@ -199,6 +220,29 @@ export default function App() {
   const [showOnlyWatchlist, setShowOnlyWatchlist] = useState(false);
   const deferredSearch = useDeferredValue(search);
   const watchlistKey = useMemo(() => [...watchlist].sort().join("|"), [watchlist]);
+  const watchlistAction = useWatchlistAction({
+    onSuccess(result) {
+      startTransition(() => {
+        const nextWatchlist = new Set(result.projectIds);
+        setWatchlist(nextWatchlist);
+        setStats((current) =>
+          current ? { ...current, watchlist_total: nextWatchlist.size } : current
+        );
+        setProjects((current) =>
+          current.map((project) => ({
+            ...project,
+            saved: nextWatchlist.has(project.id),
+          }))
+        );
+        setDetailProject((current) =>
+          current ? { ...current, saved: nextWatchlist.has(current.id) } : current
+        );
+      });
+    },
+    onError(message) {
+      setError(message);
+    },
+  });
 
   const categories = useMemo(
     () => ["all", ...availableFilters.categories],
@@ -228,6 +272,7 @@ export default function App() {
         }
 
         setStats(statsResponse);
+        setFreshness(statsResponse.freshness || null);
         setWatchlist(new Set(watchlistResponse.project_ids));
       } catch (requestError) {
         if (!cancelled) {
@@ -268,6 +313,7 @@ export default function App() {
         setProjects(response.items);
         setTotalProjects(response.total);
         setAvailableFilters(response.available_filters);
+        setFreshness(response.freshness || null);
       } catch (requestError) {
         if (!cancelled) {
           setError(requestError.message);
@@ -317,6 +363,7 @@ export default function App() {
         const response = await fetchProject(selectedId);
         if (!cancelled) {
           setDetailProject(response);
+          setFreshness(response.freshness || null);
         }
       } catch (requestError) {
         if (!cancelled) {
@@ -366,49 +413,22 @@ export default function App() {
     ];
   }, [stats]);
 
-  async function handleToggleWatchlist(projectId) {
-    const isSaved = watchlist.has(projectId);
-
-    try {
-      const response = isSaved
-        ? await removeWatchlistItem(projectId)
-        : await addWatchlistItem(projectId);
-
-      startTransition(() => {
-        const nextWatchlist = new Set(response.project_ids);
-        setWatchlist(nextWatchlist);
-        setStats((current) =>
-          current ? { ...current, watchlist_total: nextWatchlist.size } : current
-        );
-        setProjects((current) =>
-          current.map((project) => ({
-            ...project,
-            saved: nextWatchlist.has(project.id),
-          }))
-        );
-        setDetailProject((current) =>
-          current ? { ...current, saved: nextWatchlist.has(current.id) } : current
-        );
-      });
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  }
-
   return (
-    <div className="page-shell">
-      <div className="ambient ambient-a"></div>
-      <div className="ambient ambient-b"></div>
+    <div className="app page-shell">
+      <div className="app__ambient app__ambient--a ambient ambient-a"></div>
+      <div className="app__ambient app__ambient--b ambient ambient-b"></div>
 
-      <header className="topbar">
+      <header className="app__topbar topbar">
         <div>
           <p className="eyebrow">GitHub project radar</p>
           <h1>GitScope</h1>
         </div>
-        <div className="topbar-meta">
-          <span className="status-pill">React + API local</span>
+        <div className="app__topbar-meta topbar-meta">
+          <span className={`status-pill pill pill--status ${freshness?.is_stale ? "is-stale pill--stale" : ""}`}>
+            {freshness?.is_stale ? "Dados stale no banco" : "React + API local"}
+          </span>
           <button
-            className="ghost-button"
+            className="ghost-button button button--ghost"
             type="button"
             onClick={() => setShowOnlyWatchlist((current) => !current)}
           >
@@ -418,41 +438,46 @@ export default function App() {
       </header>
 
       <main>
-        <section className="hero panel">
-          <div className="hero-copy">
+        <section className="hero hero--primary panel">
+          <div className="hero__copy hero-copy">
             <p className="eyebrow">Radar de projetos de IA</p>
             <h2>Descubra projetos de IA promissores antes que eles fiquem obvios.</h2>
-            <p className="hero-text">
+            <p className="hero__text hero-text">
               O dashboard agora prioriza apenas repositorios relacionados a IA,
               organizando o radar em subcategorias como agentes, RAG, devtools e
               infraestrutura.
             </p>
           </div>
 
-          <div className="hero-highlights">
-            <article className="highlight-card">
-              <span className="highlight-label">Nicho atual</span>
+          <div className="hero__highlights hero-highlights">
+            <article className="hero__highlight highlight-card">
+              <span className="hero__highlight-label highlight-label">Nicho atual</span>
               <strong>Apenas projetos relacionados a IA</strong>
               <p>Repositorios fora do escopo de IA saem do radar automaticamente.</p>
             </article>
-            <article className="highlight-card">
-              <span className="highlight-label">Subcategorias</span>
+            <article className="hero__highlight highlight-card">
+              <span className="hero__highlight-label highlight-label">Subcategorias</span>
               <strong>Agentes, RAG, devtools e infra</strong>
               <p>O ranking agora tenta separar projetos de IA por tipo de solucao.</p>
             </article>
           </div>
         </section>
 
-        <section className="stats-grid">
+        <section className="stats stats-grid">
           {statCards.map((stat) => (
             <StatCard key={stat.label} {...stat} />
           ))}
         </section>
 
-        {error ? <section className="error-banner">{error}</section> : null}
+        {error ? <section className="banner banner--error error-banner">{error}</section> : null}
+        {freshness?.is_stale ? (
+          <section className="banner banner--warning warning-banner">
+            <strong>Radar em modo degradado.</strong> {freshness.message}
+          </section>
+        ) : null}
 
-        <section className="controls panel">
-          <div className="control-group search-group">
+        <section className="filters controls panel">
+          <div className="filters__group filters__group--search control-group search-group">
             <label htmlFor="search-input">Buscar projeto</label>
             <input
               id="search-input"
@@ -463,7 +488,7 @@ export default function App() {
             />
           </div>
 
-          <div className="control-group">
+          <div className="filters__group control-group">
             <label htmlFor="category-filter">Categoria</label>
             <select
               id="category-filter"
@@ -478,7 +503,7 @@ export default function App() {
             </select>
           </div>
 
-          <div className="control-group">
+          <div className="filters__group control-group">
             <label htmlFor="action-filter">Insight</label>
             <select
               id="action-filter"
@@ -493,7 +518,7 @@ export default function App() {
             </select>
           </div>
 
-          <div className="control-group">
+          <div className="filters__group control-group">
             <label htmlFor="sort-select">Ordenar por</label>
             <select
               id="sort-select"
@@ -507,7 +532,7 @@ export default function App() {
             </select>
           </div>
 
-          <div className="control-group range-group">
+          <div className="filters__group filters__group--range control-group range-group">
             <label htmlFor="score-range">
               Score minimo <span>{minScore}</span>
             </label>
@@ -523,13 +548,13 @@ export default function App() {
         </section>
 
         <section className="workspace">
-          <section className="board panel">
-            <div className="section-heading">
+          <section className="workspace__board board panel">
+            <div className="section-heading section-head">
               <div>
                 <p className="eyebrow">Radar ativo</p>
                 <h3>Projetos descobertos</h3>
               </div>
-              <span className="counter-chip">
+              <span className="counter-chip pill pill--counter">
                 {totalProjects
                   ? `${Math.min(totalProjects, (page - 1) * pageSize + 1)}-${Math.min(
                       totalProjects,
@@ -539,7 +564,7 @@ export default function App() {
               </span>
             </div>
 
-            <div className="project-list">
+            <div className="radar-list project-list">
               {isLoadingList ? (
                 <div className="empty-state">Carregando radar...</div>
               ) : projects.length ? (
@@ -560,9 +585,9 @@ export default function App() {
               )}
             </div>
 
-            <div className="pagination-bar">
+            <div className="pagination-bar pagination">
               <button
-                className="ghost-button"
+                className="ghost-button button button--ghost"
                 type="button"
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={page === 1 || isLoadingList}
@@ -573,7 +598,7 @@ export default function App() {
                 Pagina {page} de {totalPages}
               </span>
               <button
-                className="ghost-button"
+                className="ghost-button button button--ghost"
                 type="button"
                 onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 disabled={page === totalPages || isLoadingList}
@@ -583,13 +608,13 @@ export default function App() {
             </div>
           </section>
 
-          <aside className="detail panel">
-            <div className="section-heading">
+          <aside className="detail workspace__detail panel">
+            <div className="section-heading section-head">
               <div>
                 <p className="eyebrow">Leitura contextual</p>
                 <h3>Detalhes do projeto</h3>
               </div>
-              <span className="counter-chip">
+              <span className="counter-chip pill pill--counter">
                 {detailProject ? detailProject.insight : "Selecione um projeto"}
               </span>
             </div>
@@ -600,37 +625,41 @@ export default function App() {
               <DetailPanel
                 project={detailProject}
                 saved={detailProject ? watchlist.has(detailProject.id) : false}
-                onToggleWatchlist={handleToggleWatchlist}
+                onToggleWatchlist={(projectId, isSaved) =>
+                  watchlistAction.toggle(projectId, isSaved)
+                }
+                isWatchlistPending={watchlistAction.isPending}
+                pendingProjectId={watchlistAction.pendingProjectId}
               />
             )}
           </aside>
         </section>
 
-        <section className="method panel">
-          <div className="section-heading">
+        <section className="method workspace__method panel">
+          <div className="section-heading section-head">
             <div>
               <p className="eyebrow">Como o MVP pensa</p>
               <h3>Pipeline resumido</h3>
             </div>
           </div>
 
-          <div className="pipeline-grid">
-            <article className="pipeline-step">
+          <div className="pipeline pipeline-grid">
+            <article className="pipeline__step pipeline-step">
               <span>1</span>
               <h4>Coleta</h4>
               <p>Busca repositorios por filtros basicos na API do GitHub.</p>
             </article>
-            <article className="pipeline-step">
+            <article className="pipeline__step pipeline-step">
               <span>2</span>
               <h4>Extracao</h4>
               <p>Captura descricao, topicos, README, linguagem e atividade.</p>
             </article>
-            <article className="pipeline-step">
+            <article className="pipeline__step pipeline-step">
               <span>3</span>
               <h4>Classificacao</h4>
               <p>Aplica regras por nicho com confianca e motivos rastreaveis.</p>
             </article>
-            <article className="pipeline-step">
+            <article className="pipeline__step pipeline-step">
               <span>4</span>
               <h4>Decisao</h4>
               <p>Traduz sinais em score e insight acionavel para o time.</p>

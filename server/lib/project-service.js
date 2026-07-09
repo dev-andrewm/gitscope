@@ -1,7 +1,77 @@
+// @ts-check
+
 import { sampleProjects } from "../../shared/sampleProjects.js";
 import { analyzeRepository, scoreRepository } from "./repo-analyzer.js";
 
+/** @typedef {typeof sampleProjects[number]} SampleProject */
+
+/**
+ * @typedef {Object} SampleFreshness
+ * @property {"sample"} source
+ * @property {false} is_stale
+ * @property {"sample"} status
+ * @property {"sample_data"} reason
+ * @property {string} message
+ * @property {null} last_collected_at
+ * @property {null} last_attempted_sync_at
+ * @property {null} last_successful_sync_at
+ */
+
+/**
+ * @typedef {Object} ProjectSummary
+ * @property {string} id
+ * @property {number} github_id
+ * @property {string} repo_name
+ * @property {string} owner_login
+ * @property {string} full_name
+ * @property {string} html_url
+ * @property {string} description
+ * @property {string} language
+ * @property {string[]} topics
+ * @property {number} stars_count
+ * @property {number} forks_count
+ * @property {number} open_issues_count
+ * @property {number} growth_7d
+ * @property {number} growth_30d
+ * @property {number} updated_days_ago
+ * @property {string} updated_at_github
+ * @property {string} category
+ * @property {number} confidence
+ * @property {string} insight
+ * @property {string} insight_tone
+ * @property {string} insight_note
+ * @property {{ traction: number, activity: number, clarity: number, commercial: number, score: number }} metrics
+ * @property {string[]} reasons
+ * @property {string[]} signals
+ * @property {string[]} commercial_signals
+ * @property {string[]} risks
+ * @property {string} readme_excerpt
+ * @property {boolean} saved
+ * @property {SampleFreshness=} freshness
+ */
+
+/**
+ * @typedef {Object} ProjectListResponse
+ * @property {ProjectSummary[]} items
+ * @property {number} page
+ * @property {number} page_size
+ * @property {number} total
+ * @property {SampleFreshness} freshness
+ * @property {{ categories: string[], insights: string[], languages: string[] }} available_filters
+ */
+
 const REFERENCE_DATE = new Date("2026-03-31T00:00:00.000Z");
+/** @type {SampleFreshness} */
+const SAMPLE_FRESHNESS = {
+  source: "sample",
+  is_stale: false,
+  status: "sample",
+  reason: "sample_data",
+  message: "Modo de amostra local ativo.",
+  last_collected_at: null,
+  last_attempted_sync_at: null,
+  last_successful_sync_at: null,
+};
 
 function isoDaysAgo(daysAgo) {
   const date = new Date(REFERENCE_DATE);
@@ -9,6 +79,11 @@ function isoDaysAgo(daysAgo) {
   return date.toISOString();
 }
 
+/**
+ * @param {SampleProject} project
+ * @param {Set<string>} [watchlist]
+ * @returns {ProjectSummary | null}
+ */
 function buildProject(project, watchlist = new Set()) {
   const analysis = analyzeRepository({
     repoName: project.name,
@@ -103,6 +178,11 @@ function buildProject(project, watchlist = new Set()) {
   };
 }
 
+/**
+ * @param {Record<string, string | number | undefined>} [filters]
+ * @param {Set<string>} [watchlist]
+ * @returns {ProjectListResponse}
+ */
 export function listProjects(filters = {}, watchlist = new Set()) {
   const page = Math.max(1, Number(filters.page) || 1);
   const pageSize = Math.min(50, Math.max(1, Number(filters.page_size) || 20));
@@ -172,6 +252,7 @@ export function listProjects(filters = {}, watchlist = new Set()) {
     page,
     page_size: pageSize,
     total: items.length,
+    freshness: SAMPLE_FRESHNESS,
     available_filters: {
       categories: [...new Set(items.map((project) => project.category))],
       insights: [...new Set(items.map((project) => project.insight))],
@@ -180,11 +261,28 @@ export function listProjects(filters = {}, watchlist = new Set()) {
   };
 }
 
+/**
+ * @param {string} projectId
+ * @param {Set<string>} [watchlist]
+ * @returns {(ProjectSummary & { freshness: SampleFreshness }) | null}
+ */
 export function getProjectById(projectId, watchlist = new Set()) {
   const project = sampleProjects.find((item) => item.id === projectId);
-  return project ? buildProject(project, watchlist) : null;
+  return project ? { ...buildProject(project, watchlist), freshness: SAMPLE_FRESHNESS } : null;
 }
 
+/**
+ * @param {Set<string>} [watchlist]
+ * @returns {{
+ *   repositories_total: number,
+ *   high_priority_total: number,
+ *   opportunities_total: number,
+ *   average_score: number,
+ *   fastest_growing: { full_name: string, growth_30d: number },
+ *   watchlist_total: number,
+ *   freshness: SampleFreshness,
+ * }}
+ */
 export function getStats(watchlist = new Set()) {
   const enriched = sampleProjects
     .map((project) => buildProject(project, watchlist))
@@ -207,5 +305,6 @@ export function getStats(watchlist = new Set()) {
       growth_30d: fastest?.growth_30d || 0,
     },
     watchlist_total: watchlist.size,
+    freshness: SAMPLE_FRESHNESS,
   };
 }

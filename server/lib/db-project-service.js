@@ -1,4 +1,5 @@
 import { query } from "./db.js";
+import { getFreshnessSummary } from "./collection-jobs.js";
 
 function mapRowToProject(row, watchlist = new Set()) {
   return {
@@ -201,11 +202,13 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
     const watchlistIds = [...watchlist];
 
     if (!watchlistIds.length) {
+      const freshness = await getFreshnessSummary();
       return {
         items: [],
         page: Math.max(1, Number(filters.page) || 1),
         page_size: Math.min(50, Math.max(1, Number(filters.page_size) || 20)),
         total: 0,
+        freshness,
         available_filters: {
           categories: [],
           insights: [],
@@ -231,37 +234,38 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
   values.push(pageSize);
   values.push((page - 1) * pageSize);
 
-  const itemsResult = await query(
-    `${baseClause} ${sortClause} limit $${values.length - 1} offset $${values.length}`,
-    values
-  );
-  const countResult = await query(
-    `select count(*)::int as total ${baseFromClause()} ${watchlistWhereClause}`,
-    values.slice(0, values.length - 2)
-  );
-  const filtersResult = await query(
-    `
-      select
-        array_remove(array_agg(distinct language), null) as languages,
-        array_remove(array_agg(distinct category), null) as categories,
-        array_remove(array_agg(distinct insight), null) as insights
-      from (
+  const [itemsResult, countResult, filtersResult, freshness] = await Promise.all([
+    query(`${baseClause} ${sortClause} limit $${values.length - 1} offset $${values.length}`, values),
+    query(
+      `select count(*)::int as total ${baseFromClause()} ${watchlistWhereClause}`,
+      values.slice(0, values.length - 2)
+    ),
+    query(
+      `
         select
-          r.language,
-          classification.category,
-          score.insight
-        ${baseFromClause()}
-        ${watchlistWhereClause}
-      ) enriched
-    `,
-    values.slice(0, values.length - 2)
-  );
+          array_remove(array_agg(distinct language), null) as languages,
+          array_remove(array_agg(distinct category), null) as categories,
+          array_remove(array_agg(distinct insight), null) as insights
+        from (
+          select
+            r.language,
+            classification.category,
+            score.insight
+          ${baseFromClause()}
+          ${watchlistWhereClause}
+        ) enriched
+      `,
+      values.slice(0, values.length - 2)
+    ),
+    getFreshnessSummary(),
+  ]);
 
   return {
     items: itemsResult.rows.map((row) => mapRowToProject(row, watchlist)),
     page,
     page_size: pageSize,
     total: countResult.rows[0]?.total || 0,
+    freshness,
     available_filters: {
       categories: filtersResult.rows[0]?.categories || [],
       insights: filtersResult.rows[0]?.insights || [],
@@ -271,57 +275,65 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
 }
 
 export async function getProjectById(projectId, watchlist = new Set()) {
-  const result = await query(
-    `
-      ${baseSelectClause()}
-      ${baseFromClause()}
-      where (r.project_key = $1 or r.full_name = $1)
-        and coalesce(classification.category, '') like 'IA / %'
-      limit 1
-    `,
-    [projectId]
-  );
+  const [result, freshness] = await Promise.all([
+    query(
+      `
+        ${baseSelectClause()}
+        ${baseFromClause()}
+        where (r.project_key = $1 or r.full_name = $1)
+          and coalesce(classification.category, '') like 'IA / %'
+        limit 1
+      `,
+      [projectId]
+    ),
+    getFreshnessSummary(),
+  ]);
 
   if (!result.rows[0]) {
     return null;
   }
 
-  return mapRowToProject(result.rows[0], watchlist);
+  return {
+    ...mapRowToProject(result.rows[0], watchlist),
+    freshness,
+  };
 }
 
 export async function getStats(watchlist = new Set()) {
-  const result = await query(`
-    select
-      count(*)::int as repositories_total,
-      count(*) filter (where score.insight = 'Analisar esta semana')::int as high_priority_total,
-      count(*) filter (where score.insight = 'Possivel oportunidade')::int as opportunities_total,
-      coalesce(round(avg(score.total_score))::int, 0) as average_score
-    ${baseFromClause()}
-    where coalesce(classification.category, '') like 'IA / %'
-  `);
-
-  const fastestResult = await query(`
-    select
-      r.full_name,
-      greatest(r.stars_count - coalesce(snap30.stars_count, r.stars_count), 0) as growth_30d
-    from repositories r
-    left join lateral (
-      select stars_count
-      from repository_snapshots snap
-      where snap.repository_id = r.id
-        and snap.snapshot_date <= current_date - interval '30 days'
-      order by snap.snapshot_date desc
+  const [result, fastestResult, freshness] = await Promise.all([
+    query(`
+      select
+        count(*)::int as repositories_total,
+        count(*) filter (where score.insight = 'Analisar esta semana')::int as high_priority_total,
+        count(*) filter (where score.insight = 'Possivel oportunidade')::int as opportunities_total,
+        coalesce(round(avg(score.total_score))::int, 0) as average_score
+      ${baseFromClause()}
+      where coalesce(classification.category, '') like 'IA / %'
+    `),
+    query(`
+      select
+        r.full_name,
+        greatest(r.stars_count - coalesce(snap30.stars_count, r.stars_count), 0) as growth_30d
+      from repositories r
+      left join lateral (
+        select stars_count
+        from repository_snapshots snap
+        where snap.repository_id = r.id
+          and snap.snapshot_date <= current_date - interval '30 days'
+        order by snap.snapshot_date desc
+        limit 1
+      ) snap30 on true
+      where exists (
+        select 1
+        from repository_classifications rc
+        where rc.repository_id = r.id
+          and rc.category like 'IA / %'
+      )
+      order by growth_30d desc, r.stars_count desc
       limit 1
-    ) snap30 on true
-    where exists (
-      select 1
-      from repository_classifications rc
-      where rc.repository_id = r.id
-        and rc.category like 'IA / %'
-    )
-    order by growth_30d desc, r.stars_count desc
-    limit 1
-  `);
+    `),
+    getFreshnessSummary(),
+  ]);
 
   return {
     ...result.rows[0],
@@ -330,6 +342,7 @@ export async function getStats(watchlist = new Set()) {
       growth_30d: fastestResult.rows[0]?.growth_30d || 0,
     },
     watchlist_total: watchlist.size,
+    freshness,
   };
 }
 

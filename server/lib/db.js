@@ -2,6 +2,7 @@ import { Pool } from "pg";
 import { DATABASE_URL, isDatabaseConfigured } from "./config.js";
 
 let pool = null;
+let testPool = null;
 
 function createPool() {
   return new Pool({
@@ -14,6 +15,10 @@ function createPool() {
 }
 
 export function getPool() {
+  if (testPool) {
+    return testPool;
+  }
+
   if (!isDatabaseConfigured()) {
     throw new Error("DATABASE_URL is not configured");
   }
@@ -23,6 +28,14 @@ export function getPool() {
   }
 
   return pool;
+}
+
+export function setPoolForTesting(nextPool) {
+  testPool = nextPool;
+}
+
+export function clearPoolForTesting() {
+  testPool = null;
 }
 
 export async function query(text, params = []) {

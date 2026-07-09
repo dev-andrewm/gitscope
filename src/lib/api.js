@@ -1,3 +1,105 @@
+// @ts-check
+
+/**
+ * @typedef {Object} DeliveryMetadata
+ * @property {"cache>repository"} strategy
+ * @property {"cache" | "repository"} source
+ * @property {string} cached_at
+ * @property {string} expires_at
+ * @property {number} ttl_ms
+ */
+
+/**
+ * @typedef {Object} FreshnessMetadata
+ * @property {string} source
+ * @property {boolean} is_stale
+ * @property {string} status
+ * @property {string} reason
+ * @property {string} message
+ * @property {string | null} last_collected_at
+ * @property {string | null} last_attempted_sync_at
+ * @property {string | null} last_successful_sync_at
+ */
+
+/**
+ * @typedef {Object} WatchlistResponse
+ * @property {string} user_id
+ * @property {string[]} project_ids
+ */
+
+/**
+ * @typedef {Object} ProjectRecord
+ * @property {string} id
+ * @property {number} github_id
+ * @property {string} repo_name
+ * @property {string} owner_login
+ * @property {string} full_name
+ * @property {string} html_url
+ * @property {string | null} description
+ * @property {string | null} language
+ * @property {string[]} topics
+ * @property {number} stars_count
+ * @property {number} forks_count
+ * @property {number} open_issues_count
+ * @property {number} growth_7d
+ * @property {number} growth_30d
+ * @property {number} updated_days_ago
+ * @property {string} updated_at_github
+ * @property {string} category
+ * @property {number} confidence
+ * @property {string} insight
+ * @property {string} insight_tone
+ * @property {string} insight_note
+ * @property {{
+ *   traction: number,
+ *   activity: number,
+ *   clarity: number,
+ *   commercial: number,
+ *   score: number,
+ * }} metrics
+ * @property {string[]} reasons
+ * @property {string[]} signals
+ * @property {string[]} commercial_signals
+ * @property {string[]} risks
+ * @property {string} readme_excerpt
+ * @property {boolean} saved
+ * @property {FreshnessMetadata} freshness
+ * @property {DeliveryMetadata=} delivery
+ */
+
+/**
+ * @typedef {Object} ProjectListResponse
+ * @property {ProjectRecord[]} items
+ * @property {number} page
+ * @property {number} page_size
+ * @property {number} total
+ * @property {FreshnessMetadata} freshness
+ * @property {{
+ *   categories: string[],
+ *   insights: string[],
+ *   languages: string[],
+ * }} available_filters
+ * @property {DeliveryMetadata=} delivery
+ */
+
+/**
+ * @typedef {Object} StatsResponse
+ * @property {number} repositories_total
+ * @property {number} high_priority_total
+ * @property {number} opportunities_total
+ * @property {number} average_score
+ * @property {{ full_name: string, growth_30d: number }} fastest_growing
+ * @property {number} watchlist_total
+ * @property {FreshnessMetadata} freshness
+ * @property {DeliveryMetadata=} delivery
+ */
+
+/**
+ * @template T
+ * @param {string} path
+ * @param {RequestInit} [options]
+ * @returns {Promise<T>}
+ */
 async function request(path, options = {}) {
   const response = await fetch(path, {
     headers: {
@@ -15,6 +117,10 @@ async function request(path, options = {}) {
   return response.json();
 }
 
+/**
+ * @param {Record<string, string | number | boolean | null | undefined>} filters
+ * @returns {Promise<ProjectListResponse>}
+ */
 export function fetchProjects(filters) {
   const params = new URLSearchParams();
 
@@ -27,18 +133,28 @@ export function fetchProjects(filters) {
   return request(`/api/projects?${params.toString()}`);
 }
 
+/**
+ * @param {string} projectId
+ * @returns {Promise<ProjectRecord>}
+ */
 export function fetchProject(projectId) {
   return request(`/api/projects/${projectId}`);
 }
 
+/** @returns {Promise<StatsResponse>} */
 export function fetchStats() {
   return request("/api/stats");
 }
 
+/** @returns {Promise<WatchlistResponse>} */
 export function fetchWatchlist() {
   return request("/api/watchlist");
 }
 
+/**
+ * @param {string} projectId
+ * @returns {Promise<WatchlistResponse>}
+ */
 export function addWatchlistItem(projectId) {
   return request("/api/watchlist", {
     method: "POST",
@@ -46,6 +162,10 @@ export function addWatchlistItem(projectId) {
   });
 }
 
+/**
+ * @param {string} projectId
+ * @returns {Promise<WatchlistResponse>}
+ */
 export function removeWatchlistItem(projectId) {
   return request(`/api/watchlist/${projectId}`, {
     method: "DELETE",

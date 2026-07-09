@@ -1,20 +1,12 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
-import * as sampleProjectService from "./lib/project-service.js";
-import * as dbProjectService from "./lib/db-project-service.js";
 import { GITSCOPE_DEMO_USER_EMAIL, isDatabaseConfigured } from "./lib/config.js";
-import {
-  addToWatchlist,
-  getWatchlist,
-  removeFromWatchlist,
-} from "./lib/watchlist-store.js";
+import { logger } from "./lib/logger.js";
+import * as projectsService from "./services/projects-service.js";
+import * as watchlistService from "./services/watchlist-service.js";
 
 const PORT = 3001;
 const DEFAULT_USER = GITSCOPE_DEMO_USER_EMAIL;
-
-function projectService() {
-  return isDatabaseConfigured() ? dbProjectService : sampleProjectService;
-}
 
 export function createApp() {
   const app = express();
@@ -29,15 +21,12 @@ export function createApp() {
     });
   });
 
-  app.get("/api/projects", async (request, response) => {
-    const watchlist = await getWatchlist(DEFAULT_USER);
-    const data = await projectService().listProjects(request.query, watchlist);
-    response.json(data);
-  });
+  app.get("/api/projects", asyncHandler(async (request, response) => {
+    response.json(await projectsService.listProjects(request.query, DEFAULT_USER));
+  }));
 
-  app.get("/api/projects/:id", async (request, response) => {
-    const watchlist = await getWatchlist(DEFAULT_USER);
-    const project = await projectService().getProjectById(request.params.id, watchlist);
+  app.get("/api/projects/:id", asyncHandler(async (request, response) => {
+    const project = await projectsService.getProjectById(request.params.id, DEFAULT_USER);
 
     if (!project) {
       response.status(404).json({ error: "Project not found" });
@@ -45,19 +34,17 @@ export function createApp() {
     }
 
     response.json(project);
-  });
+  }));
 
-  app.get("/api/stats", async (_request, response) => {
-    const watchlist = await getWatchlist(DEFAULT_USER);
-    response.json(await projectService().getStats(watchlist));
-  });
+  app.get("/api/stats", asyncHandler(async (_request, response) => {
+    response.json(await projectsService.getStats(DEFAULT_USER));
+  }));
 
-  app.get("/api/watchlist", async (_request, response) => {
-    const watchlist = await getWatchlist(DEFAULT_USER);
-    response.json({ user_id: DEFAULT_USER, project_ids: [...watchlist] });
-  });
+  app.get("/api/watchlist", asyncHandler(async (_request, response) => {
+    response.json(await watchlistService.getWatchlist(DEFAULT_USER));
+  }));
 
-  app.post("/api/watchlist", async (request, response) => {
+  app.post("/api/watchlist", asyncHandler(async (request, response) => {
     const projectId = request.body?.project_id;
 
     if (!projectId) {
@@ -65,28 +52,44 @@ export function createApp() {
       return;
     }
 
-    const project = await projectService().getProjectById(projectId);
-    if (!project) {
+    const result = await watchlistService.addWatchlistItem(projectId, DEFAULT_USER);
+    if (!result) {
       response.status(404).json({ error: "Project not found" });
       return;
     }
 
-    const watchlist = await addToWatchlist(projectId, DEFAULT_USER);
-    response.status(201).json({ user_id: DEFAULT_USER, project_ids: [...watchlist] });
-  });
+    response.status(201).json(result);
+  }));
 
-  app.delete("/api/watchlist/:projectId", async (request, response) => {
-    const watchlist = await removeFromWatchlist(request.params.projectId, DEFAULT_USER);
-    response.json({ user_id: DEFAULT_USER, project_ids: [...watchlist] });
+  app.delete("/api/watchlist/:projectId", asyncHandler(async (request, response) => {
+    response.json(
+      await watchlistService.removeWatchlistItem(request.params.projectId, DEFAULT_USER)
+    );
+  }));
+
+  app.use((error, _request, response, _next) => {
+    logger.error("api.request_failed", { error });
+    response.status(503).json({
+      error: "Servico temporariamente indisponivel.",
+    });
   });
 
   return app;
+}
+
+function asyncHandler(handler) {
+  return (request, response, next) => {
+    Promise.resolve(handler(request, response, next)).catch(next);
+  };
 }
 
 const currentFile = fileURLToPath(import.meta.url);
 if (process.argv[1] === currentFile) {
   const app = createApp();
   app.listen(PORT, () => {
-    console.log(`GitScope API running at http://localhost:${PORT}`);
+    logger.info("api.started", {
+      port: PORT,
+      url: `http://localhost:${PORT}`,
+    });
   });
 }

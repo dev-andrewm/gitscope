@@ -71,6 +71,8 @@ create table repository_classifications (
 
 create index repository_classifications_repo_idx
   on repository_classifications (repository_id, classified_at desc);
+create unique index repository_classifications_repo_version_idx
+  on repository_classifications (repository_id, classifier_version);
 
 create table repository_scores (
   id bigserial primary key,
@@ -92,6 +94,8 @@ create table repository_scores (
 create index repository_scores_repo_idx
   on repository_scores (repository_id, scored_at desc);
 create index repository_scores_total_idx on repository_scores (total_score desc);
+create unique index repository_scores_repo_version_idx
+  on repository_scores (repository_id, scoring_version);
 
 create table users (
   id bigserial primary key,

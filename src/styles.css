@@ -1,3 +1,12 @@
+/*
+  CSS transition note:
+  - `App.jsx` now emits BEM-first classes for the main UI blocks.
+  - Legacy class names remain active here during migration to avoid a risky visual rewrite.
+  - New selectors should prefer blocks such as:
+    `app`, `hero`, `stats`, `filters`, `radar-card`, `detail`, `pipeline`.
+  - Elements should follow `block__element`; visual variants should use `block--modifier`.
+*/
+
 :root {
   --bg: #07141a;
   --bg-soft: #10242b;
@@ -146,6 +155,12 @@ main {
   background: rgba(255, 255, 255, 0.05);
 }
 
+.status-pill.is-stale {
+  border-color: rgba(255, 184, 102, 0.36);
+  background: rgba(255, 184, 102, 0.12);
+  color: #ffe0b9;
+}
+
 .ghost-button {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
@@ -259,6 +274,15 @@ main {
   border: 1px solid rgba(255, 141, 125, 0.32);
   background: rgba(255, 141, 125, 0.12);
   color: #ffd3cb;
+}
+
+.warning-banner {
+  margin-bottom: 22px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 184, 102, 0.32);
+  background: rgba(255, 184, 102, 0.12);
+  color: #ffe0b9;
 }
 
 .stat-card {
@@ -565,6 +589,12 @@ main {
 .watch-button:hover,
 .watch-button:focus-visible {
   transform: translateY(-1px);
+}
+
+.watch-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
 }
 
 .watch-button.is-saved {

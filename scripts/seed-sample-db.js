@@ -2,10 +2,13 @@ import { sampleProjects } from "../shared/sampleProjects.js";
 import { isDatabaseConfigured } from "../server/lib/config.js";
 import { analyzeRepository, scoreRepository } from "../server/lib/repo-analyzer.js";
 import { withTransaction } from "../server/lib/db.js";
+import { ensureSyncWriteConstraints } from "./lib/sync-write-constraints.js";
 
 if (!isDatabaseConfigured()) {
   throw new Error("DATABASE_URL is not configured");
 }
+
+await ensureSyncWriteConstraints();
 
 function slugifyProjectKey(value) {
   return value
@@ -21,12 +24,19 @@ function daysAgoIso(daysAgo) {
   return date.toISOString();
 }
 
+function daysAgoDate(daysAgo) {
+  return daysAgoIso(daysAgo).slice(0, 10);
+}
+
 async function seedProject(project) {
   return withTransaction(async (client) => {
     const projectKey = slugifyProjectKey(`${project.owner}-${project.name}`);
     const updatedAt = daysAgoIso(project.updatedDaysAgo);
     const createdAt = daysAgoIso(project.updatedDaysAgo + 180);
     const pushedAt = updatedAt;
+    const snapshotToday = daysAgoDate(0);
+    const snapshotWeekAgo = daysAgoDate(7);
+    const snapshotMonthAgo = daysAgoDate(30);
 
     const repositoryResult = await client.query(
       `
@@ -110,9 +120,9 @@ async function seedProject(project) {
           watchers_count,
           pushed_at_github
         ) values
-          ($1, current_date, $2, $3, $4, $2, $5),
-          ($1, current_date - interval '7 days', greatest($2 - $6, 0), greatest($3 - 2, 0), $4, greatest($2 - $6, 0), $5),
-          ($1, current_date - interval '30 days', greatest($2 - $7, 0), greatest($3 - 6, 0), $4, greatest($2 - $7, 0), $5)
+          ($1, $2, $3, $4, $5, $3, $6),
+          ($1, $7, greatest($3 - $8, 0), greatest($4 - 2, 0), $5, greatest($3 - $8, 0), $6),
+          ($1, $9, greatest($3 - $10, 0), greatest($4 - 6, 0), $5, greatest($3 - $10, 0), $6)
         on conflict (repository_id, snapshot_date)
         do update set
           stars_count = excluded.stars_count,
@@ -123,11 +133,14 @@ async function seedProject(project) {
       `,
       [
         repositoryId,
+        snapshotToday,
         project.stars,
         project.forks,
         project.issues,
         pushedAt,
+        snapshotWeekAgo,
         Math.max(1, Math.round(project.starGrowth30d * 0.35)),
+        snapshotMonthAgo,
         project.starGrowth30d,
       ]
     );
@@ -192,6 +205,12 @@ async function seedProject(project) {
           classifier_version,
           classified_at
         ) values ($1, $2, $3, $4::jsonb, 'sample-seed-v1', now())
+        on conflict (repository_id, classifier_version)
+        do update set
+          category = excluded.category,
+          confidence = excluded.confidence,
+          reasons = excluded.reasons,
+          classified_at = now()
       `,
       [repositoryId, analysis.category, analysis.confidence, JSON.stringify(analysis.reasons)]
     );
@@ -215,6 +234,19 @@ async function seedProject(project) {
         ) values (
           $1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb, $11::jsonb, 'sample-seed-v1', now()
         )
+        on conflict (repository_id, scoring_version)
+        do update set
+          traction_score = excluded.traction_score,
+          activity_score = excluded.activity_score,
+          clarity_score = excluded.clarity_score,
+          commercial_score = excluded.commercial_score,
+          total_score = excluded.total_score,
+          insight = excluded.insight,
+          insight_note = excluded.insight_note,
+          score_reasons = excluded.score_reasons,
+          commercial_signals = excluded.commercial_signals,
+          risk_flags = excluded.risk_flags,
+          scored_at = now()
       `,
       [
         repositoryId,

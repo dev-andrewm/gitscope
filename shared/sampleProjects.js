@@ -1,3 +1,26 @@
+// @ts-check
+
+/**
+ * @typedef {Object} SampleProject
+ * @property {string} id
+ * @property {string} name
+ * @property {string} owner
+ * @property {string} category
+ * @property {string} language
+ * @property {number} stars
+ * @property {number} starGrowth30d
+ * @property {number} forks
+ * @property {number} issues
+ * @property {number} updatedDaysAgo
+ * @property {number} confidence
+ * @property {string} description
+ * @property {string[]} topics
+ * @property {string[]} signals
+ * @property {string[]} commercialSignals
+ * @property {string[]} risks
+ */
+
+/** @type {SampleProject[]} */
 export const sampleProjects = [
   {
     id: "supportpilot",
