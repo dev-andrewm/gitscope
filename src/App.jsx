@@ -323,6 +323,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [language, setLanguage] = useState("all");
   const [insight, setInsight] = useState("all");
   const [sortBy, setSortBy] = useState("score");
   const [minScore, setMinScore] = useState(55);
@@ -337,6 +338,7 @@ export default function App() {
   const [availableFilters, setAvailableFilters] = useState({
     categories: [],
     insights: [],
+    languages: [],
   });
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
@@ -376,6 +378,10 @@ export default function App() {
   const insights = useMemo(
     () => ["all", ...availableFilters.insights],
     [availableFilters.insights]
+  );
+  const languages = useMemo(
+    () => ["all", ...availableFilters.languages],
+    [availableFilters.languages]
   );
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(totalProjects / pageSize)),
@@ -422,6 +428,7 @@ export default function App() {
       try {
         const response = await fetchProjects({
           category,
+          language,
           insight,
           min_score: minScore,
           sort: sortBy,
@@ -456,11 +463,11 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [category, insight, minScore, page, pageSize, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
+  }, [category, insight, language, minScore, page, pageSize, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
 
   useEffect(() => {
     setPage(1);
-  }, [category, insight, minScore, showOnlyWatchlist, sortBy, submittedSearch]);
+  }, [category, insight, language, minScore, showOnlyWatchlist, sortBy, submittedSearch]);
 
   useEffect(() => {
     if (!projects.length) {
@@ -573,6 +580,15 @@ export default function App() {
       });
     }
 
+    if (language !== "all") {
+      items.push({
+        key: "language",
+        label: "Linguagem",
+        value: language,
+        onClear: () => setLanguage("all"),
+      });
+    }
+
     if (minScore > 55) {
       items.push({
         key: "min-score",
@@ -592,10 +608,11 @@ export default function App() {
     }
 
     return items;
-  }, [insight, minScore, showOnlyWatchlist]);
+  }, [insight, language, minScore, showOnlyWatchlist]);
 
   function clearAdvancedFilters() {
     setInsight("all");
+    setLanguage("all");
     setSortBy("score");
     setMinScore(55);
     setShowOnlyWatchlist(false);
@@ -746,6 +763,21 @@ export default function App() {
             </div>
 
             <div className="filter-sidebar__section">
+              <div className="filter-sidebar__block">
+                <label htmlFor="language-filter">Linguagem</label>
+                <select
+                  id="language-filter"
+                  value={language}
+                  onChange={(event) => setLanguage(event.target.value)}
+                >
+                  {languages.map((item) => (
+                    <option key={item} value={item}>
+                      {item === "all" ? "Todas as linguagens" : item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="filter-sidebar__block">
                 <label htmlFor="action-filter">Insight</label>
                 <select
