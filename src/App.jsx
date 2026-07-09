@@ -142,6 +142,116 @@ function CategoryFilterMenu({ options, selectedValue, onSelect }) {
   );
 }
 
+function LanguageFilterMenu({ options, selectedValues, onChange }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    function handlePointerDown(event) {
+      if (!menuRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const languageOptions = options.filter((option) => option !== "all");
+  const triggerLabel =
+    selectedValues.length === 0
+      ? "Todas as linguagens"
+      : selectedValues.length === 1
+        ? selectedValues[0]
+        : `${selectedValues[0]} +${selectedValues.length - 1}`;
+
+  function toggleLanguage(option) {
+    onChange(
+      selectedValues.includes(option)
+        ? selectedValues.filter((value) => value !== option)
+        : [...selectedValues, option]
+    );
+  }
+
+  return (
+    <div className="filter-sidebar__block">
+      <label htmlFor="language-filter-trigger">Linguagem</label>
+      <div className="filter-menu" ref={menuRef}>
+        <button
+          id="language-filter-trigger"
+          className={`filter-menu__trigger ${isOpen ? "is-open" : ""}`}
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((current) => !current)}
+        >
+          <span>{triggerLabel}</span>
+          <span className="filter-menu__caret" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+
+        {isOpen ? (
+          <div
+            className="filter-menu__panel filter-menu__panel--multi"
+            role="listbox"
+            aria-labelledby="language-filter-trigger"
+          >
+            <button
+              className={`filter-menu__option ${selectedValues.length === 0 ? "is-selected" : ""}`}
+              type="button"
+              onClick={() => onChange([])}
+            >
+              <span>Todas as linguagens</span>
+              <span className="filter-menu__check" aria-hidden="true">
+                {selectedValues.length === 0 ? "✓" : ""}
+              </span>
+            </button>
+
+            <div className="filter-menu__divider" />
+
+            {languageOptions.map((option) => {
+              const isSelected = selectedValues.includes(option);
+
+              return (
+                <label
+                  key={option}
+                  className={`filter-menu__checkbox-option ${isSelected ? "is-selected" : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleLanguage(option)}
+                  />
+                  <span className="filter-menu__checkbox-indicator" aria-hidden="true">
+                    {isSelected ? "✓" : ""}
+                  </span>
+                  <span className="filter-menu__checkbox-label">{option}</span>
+                </label>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function ProjectCard({ project, active, saved, onSelect }) {
   return (
     <article
@@ -323,7 +433,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [language, setLanguage] = useState("all");
+  const [selectedLanguages, setSelectedLanguages] = useState([]);
   const [insight, setInsight] = useState("all");
   const [sortBy, setSortBy] = useState("score");
   const [minScore, setMinScore] = useState(55);
@@ -347,6 +457,10 @@ export default function App() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [showOnlyWatchlist, setShowOnlyWatchlist] = useState(false);
   const watchlistKey = useMemo(() => [...watchlist].sort().join("|"), [watchlist]);
+  const selectedLanguagesKey = useMemo(
+    () => [...selectedLanguages].sort().join("|"),
+    [selectedLanguages]
+  );
   const watchlistAction = useWatchlistAction({
     onSuccess(result) {
       startTransition(() => {
@@ -428,7 +542,7 @@ export default function App() {
       try {
         const response = await fetchProjects({
           category,
-          language,
+          language: selectedLanguages,
           insight,
           min_score: minScore,
           sort: sortBy,
@@ -463,11 +577,11 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [category, insight, language, minScore, page, pageSize, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
+  }, [category, insight, minScore, page, pageSize, selectedLanguagesKey, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
 
   useEffect(() => {
     setPage(1);
-  }, [category, insight, language, minScore, showOnlyWatchlist, sortBy, submittedSearch]);
+  }, [category, insight, minScore, selectedLanguagesKey, showOnlyWatchlist, sortBy, submittedSearch]);
 
   useEffect(() => {
     if (!projects.length) {
@@ -580,14 +694,15 @@ export default function App() {
       });
     }
 
-    if (language !== "all") {
+    selectedLanguages.forEach((language) => {
       items.push({
-        key: "language",
+        key: `language-${language}`,
         label: "Linguagem",
         value: language,
-        onClear: () => setLanguage("all"),
+        onClear: () =>
+          setSelectedLanguages((current) => current.filter((item) => item !== language)),
       });
-    }
+    });
 
     if (minScore > 55) {
       items.push({
@@ -608,11 +723,11 @@ export default function App() {
     }
 
     return items;
-  }, [insight, language, minScore, showOnlyWatchlist]);
+  }, [insight, minScore, selectedLanguages, showOnlyWatchlist]);
 
   function clearAdvancedFilters() {
     setInsight("all");
-    setLanguage("all");
+    setSelectedLanguages([]);
     setSortBy("score");
     setMinScore(55);
     setShowOnlyWatchlist(false);
@@ -763,20 +878,11 @@ export default function App() {
             </div>
 
             <div className="filter-sidebar__section">
-              <div className="filter-sidebar__block">
-                <label htmlFor="language-filter">Linguagem</label>
-                <select
-                  id="language-filter"
-                  value={language}
-                  onChange={(event) => setLanguage(event.target.value)}
-                >
-                  {languages.map((item) => (
-                    <option key={item} value={item}>
-                      {item === "all" ? "Todas as linguagens" : item}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <LanguageFilterMenu
+                options={languages}
+                selectedValues={selectedLanguages}
+                onChange={setSelectedLanguages}
+              />
 
               <div className="filter-sidebar__block">
                 <label htmlFor="action-filter">Insight</label>

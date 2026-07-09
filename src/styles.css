@@ -437,6 +437,10 @@ main {
   overflow-y: auto;
 }
 
+.filter-menu__panel--multi {
+  gap: 8px;
+}
+
 .filter-menu__option {
   width: 100%;
   display: flex;
@@ -469,6 +473,64 @@ main {
   color: var(--accent-2);
   font-weight: 700;
   text-align: right;
+}
+
+.filter-menu__divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 2px 0;
+}
+
+.filter-menu__checkbox-option {
+  display: grid;
+  grid-template-columns: 18px 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.filter-menu__checkbox-option:hover,
+.filter-menu__checkbox-option:focus-within {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.filter-menu__checkbox-option.is-selected {
+  background: rgba(109, 226, 210, 0.12);
+  color: #dff8f4;
+}
+
+.filter-menu__checkbox-option input {
+  appearance: auto;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  accent-color: var(--accent-2);
+}
+
+.filter-menu__checkbox-indicator {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.filter-menu__checkbox-label {
+  min-width: 0;
 }
 
 .range-group {

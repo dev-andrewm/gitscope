@@ -40,8 +40,19 @@ function mapRowToProject(row, watchlist = new Set()) {
   };
 }
 
+function normalizeFilterList(value) {
+  const list = Array.isArray(value) ? value : [value];
+  return [...new Set(
+    list
+      .flatMap((item) => String(item || "").split(","))
+      .map((item) => item.trim())
+      .filter((item) => item && item !== "all")
+  )];
+}
+
 function buildWhereClause(filters = {}, values = []) {
   const where = [`coalesce(classification.category, '') like 'IA / %'`];
+  const selectedLanguages = normalizeFilterList(filters.language);
 
   if (filters.category && filters.category !== "all") {
     values.push(filters.category);
@@ -53,9 +64,9 @@ function buildWhereClause(filters = {}, values = []) {
     where.push(`coalesce(score.insight, '') = $${values.length}`);
   }
 
-  if (filters.language && filters.language !== "all") {
-    values.push(filters.language);
-    where.push(`coalesce(r.language, '') = $${values.length}`);
+  if (selectedLanguages.length) {
+    values.push(selectedLanguages);
+    where.push(`coalesce(r.language, '') = any($${values.length})`);
   }
 
   if (filters.min_score) {

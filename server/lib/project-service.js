@@ -83,6 +83,16 @@ function sortFilterValues(values) {
   return [...new Set(values)].sort((left, right) => left.localeCompare(right, "pt-BR"));
 }
 
+function normalizeFilterList(value) {
+  const list = Array.isArray(value) ? value : [value];
+  return [...new Set(
+    list
+      .flatMap((item) => String(item || "").split(","))
+      .map((item) => item.trim())
+      .filter((item) => item && item !== "all")
+  )];
+}
+
 /**
  * @param {SampleProject} project
  * @param {Set<string>} [watchlist]
@@ -185,6 +195,7 @@ function buildProject(project, watchlist = new Set()) {
 function matchesProject(project, filters = {}) {
   const minScore = Number(filters.min_score) || 0;
   const search = String(filters.search || "").trim().toLowerCase();
+  const selectedLanguages = normalizeFilterList(filters.language);
 
   if (filters.category && filters.category !== "all" && project.category !== filters.category) {
     return false;
@@ -194,7 +205,7 @@ function matchesProject(project, filters = {}) {
     return false;
   }
 
-  if (filters.language && filters.language !== "all" && project.language !== filters.language) {
+  if (selectedLanguages.length && !selectedLanguages.includes(project.language)) {
     return false;
   }
 
@@ -225,7 +236,7 @@ function matchesProject(project, filters = {}) {
 }
 
 /**
- * @param {Record<string, string | number | undefined>} [filters]
+ * @param {Record<string, string | string[] | number | undefined>} [filters]
  * @param {Set<string>} [watchlist]
  * @returns {ProjectListResponse}
  */
