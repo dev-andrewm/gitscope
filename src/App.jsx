@@ -217,6 +217,7 @@ export default function App() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [showOnlyWatchlist, setShowOnlyWatchlist] = useState(false);
   const deferredSearch = useDeferredValue(search);
   const watchlistKey = useMemo(() => [...watchlist].sort().join("|"), [watchlist]);
@@ -340,11 +341,13 @@ export default function App() {
   useEffect(() => {
     if (!projects.length) {
       setSelectedId(null);
+      setIsDetailOpen(false);
       return;
     }
 
     if (!projects.some((project) => project.id === selectedId)) {
       setSelectedId(projects[0].id);
+      setIsDetailOpen(false);
     }
   }, [projects, selectedId]);
 
@@ -384,6 +387,27 @@ export default function App() {
     };
   }, [selectedId]);
 
+  useEffect(() => {
+    if (!isDetailOpen) {
+      return undefined;
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsDetailOpen(false);
+      }
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isDetailOpen]);
+
   const statCards = useMemo(() => {
     if (!stats) {
       return [];
@@ -412,6 +436,11 @@ export default function App() {
       },
     ];
   }, [stats]);
+
+  function handleOpenDetail(projectId) {
+    setSelectedId(projectId);
+    setIsDetailOpen(true);
+  }
 
   return (
     <div className="app page-shell">
@@ -574,7 +603,7 @@ export default function App() {
                     project={project}
                     active={project.id === selectedId}
                     saved={watchlist.has(project.id)}
-                    onSelect={setSelectedId}
+                    onSelect={handleOpenDetail}
                   />
                 ))
               ) : (
@@ -607,32 +636,6 @@ export default function App() {
               </button>
             </div>
           </section>
-
-          <aside className="detail workspace__detail panel">
-            <div className="section-heading section-head">
-              <div>
-                <p className="eyebrow">Leitura contextual</p>
-                <h3>Detalhes do projeto</h3>
-              </div>
-              <span className="counter-chip pill pill--counter">
-                {detailProject ? detailProject.insight : "Selecione um projeto"}
-              </span>
-            </div>
-
-            {isLoadingDetail && selectedId ? (
-              <div className="detail-content empty-state">Carregando detalhes...</div>
-            ) : (
-              <DetailPanel
-                project={detailProject}
-                saved={detailProject ? watchlist.has(detailProject.id) : false}
-                onToggleWatchlist={(projectId, isSaved) =>
-                  watchlistAction.toggle(projectId, isSaved)
-                }
-                isWatchlistPending={watchlistAction.isPending}
-                pendingProjectId={watchlistAction.pendingProjectId}
-              />
-            )}
-          </aside>
         </section>
 
         <section className="method workspace__method panel">
@@ -667,6 +670,57 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      {isDetailOpen ? (
+        <div
+          className="detail-modal"
+          role="presentation"
+          onClick={() => setIsDetailOpen(false)}
+        >
+          <div
+            className="detail-modal__panel panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="detail-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="detail-modal__header section-heading section-head">
+              <div>
+                <p className="eyebrow">Leitura contextual</p>
+                <h3 id="detail-modal-title">Detalhes do projeto</h3>
+              </div>
+              <div className="detail-modal__header-actions">
+                <span className="counter-chip pill pill--counter">
+                  {detailProject ? detailProject.insight : "Carregando..."}
+                </span>
+                <button
+                  className="ghost-button button button--ghost detail-modal__close"
+                  type="button"
+                  onClick={() => setIsDetailOpen(false)}
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+
+            <div className="detail-modal__body">
+              {isLoadingDetail && selectedId ? (
+                <div className="detail-content empty-state">Carregando detalhes...</div>
+              ) : (
+                <DetailPanel
+                  project={detailProject}
+                  saved={detailProject ? watchlist.has(detailProject.id) : false}
+                  onToggleWatchlist={(projectId, isSaved) =>
+                    watchlistAction.toggle(projectId, isSaved)
+                  }
+                  isWatchlistPending={watchlistAction.isPending}
+                  pendingProjectId={watchlistAction.pendingProjectId}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

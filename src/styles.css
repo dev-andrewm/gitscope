@@ -349,9 +349,7 @@ main {
 }
 
 .workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
-  gap: 22px;
+  display: block;
   margin-bottom: 22px;
 }
 
@@ -372,6 +370,10 @@ main {
 .project-list {
   display: grid;
   gap: 14px;
+}
+
+.workspace__board {
+  width: 100%;
 }
 
 .pagination-bar {
@@ -628,6 +630,52 @@ main {
   background: rgba(159, 232, 112, 0.1);
 }
 
+.detail-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(2, 10, 14, 0.74);
+  backdrop-filter: blur(18px);
+}
+
+.detail-modal__panel {
+  width: min(980px, 100%);
+  max-height: min(88vh, 980px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 22px;
+}
+
+.detail-modal__header {
+  margin-bottom: 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.detail-modal__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-modal__body {
+  overflow: auto;
+  padding-top: 18px;
+  padding-right: 6px;
+}
+
+.detail-modal__body::-webkit-scrollbar {
+  width: 10px;
+}
+
+.detail-modal__body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(166, 190, 181, 0.24);
+}
+
 .pipeline-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -682,7 +730,6 @@ main {
   }
 
   .controls,
-  .workspace,
   .hero {
     grid-template-columns: 1fr;
   }
@@ -695,6 +742,8 @@ main {
 
   .topbar,
   .topbar-meta,
+  .detail-modal__header,
+  .detail-modal__header-actions,
   .project-topline,
   .project-bottomline,
   .detail-headline,
@@ -713,9 +762,17 @@ main {
 
   .hero,
   .board,
-  .detail,
   .method,
   .controls {
+    padding: 18px;
+  }
+
+  .detail-modal {
+    padding: 12px;
+  }
+
+  .detail-modal__panel {
+    max-height: 100vh;
     padding: 18px;
   }
 
