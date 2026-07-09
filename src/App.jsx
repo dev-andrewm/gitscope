@@ -21,6 +21,15 @@ function StatCard({ label, value, note }) {
   );
 }
 
+function ActiveFilterChip({ label, value, onClear }) {
+  return (
+    <button className="filter-chip" type="button" onClick={onClear}>
+      <span>{label}: {value}</span>
+      <span className="filter-chip__close">×</span>
+    </button>
+  );
+}
+
 function ProjectCard({ project, active, saved, onSelect }) {
   return (
     <article
@@ -440,6 +449,46 @@ export default function App() {
     ];
   }, [stats]);
 
+  const activeSidebarFilters = useMemo(() => {
+    const items = [];
+
+    if (insight !== "all") {
+      items.push({
+        key: "insight",
+        label: "Insight",
+        value: insight,
+        onClear: () => setInsight("all"),
+      });
+    }
+
+    if (minScore > 55) {
+      items.push({
+        key: "min-score",
+        label: "Score",
+        value: `>= ${minScore}`,
+        onClear: () => setMinScore(55),
+      });
+    }
+
+    if (showOnlyWatchlist) {
+      items.push({
+        key: "watchlist",
+        label: "Modo",
+        value: "Somente watchlist",
+        onClear: () => setShowOnlyWatchlist(false),
+      });
+    }
+
+    return items;
+  }, [insight, minScore, showOnlyWatchlist]);
+
+  function clearAdvancedFilters() {
+    setInsight("all");
+    setSortBy("score");
+    setMinScore(55);
+    setShowOnlyWatchlist(false);
+  }
+
   function handleOpenDetail(projectId) {
     setSelectedId(projectId);
     setIsDetailOpen(true);
@@ -508,8 +557,8 @@ export default function App() {
           </section>
         ) : null}
 
-        <section className="filters controls panel">
-          <div className="filters__group filters__group--search control-group search-group">
+        <section className="search-bar panel">
+          <div className="search-bar__group control-group">
             <label htmlFor="search-input">Buscar projeto</label>
             <input
               id="search-input"
@@ -520,7 +569,7 @@ export default function App() {
             />
           </div>
 
-          <div className="filters__group control-group">
+          <div className="search-bar__group control-group">
             <label htmlFor="category-filter">Categoria</label>
             <select
               id="category-filter"
@@ -534,52 +583,106 @@ export default function App() {
               ))}
             </select>
           </div>
-
-          <div className="filters__group control-group">
-            <label htmlFor="action-filter">Insight</label>
-            <select
-              id="action-filter"
-              value={insight}
-              onChange={(event) => setInsight(event.target.value)}
-            >
-              {insights.map((item) => (
-                <option key={item} value={item}>
-                  {item === "all" ? "Todos os insights" : item}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="filters__group control-group">
-            <label htmlFor="sort-select">Ordenar por</label>
-            <select
-              id="sort-select"
-              value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
-            >
-              <option value="score">Maior score</option>
-              <option value="growth">Maior crescimento</option>
-              <option value="stars">Mais stars</option>
-              <option value="recent">Mais recente</option>
-            </select>
-          </div>
-
-          <div className="filters__group filters__group--range control-group range-group">
-            <label htmlFor="score-range">
-              Score minimo <span>{minScore}</span>
-            </label>
-            <input
-              id="score-range"
-              type="range"
-              min="40"
-              max="90"
-              value={minScore}
-              onChange={(event) => setMinScore(Number(event.target.value))}
-            />
-          </div>
         </section>
 
         <section className="workspace">
+          <aside className="filter-sidebar panel">
+            <div className="filter-sidebar__section">
+              <div className="section-heading section-head filter-sidebar__header">
+                <div>
+                  <p className="eyebrow">Filtros ativos</p>
+                  <h3>Critérios aplicados</h3>
+                </div>
+                <button
+                  className="ghost-button button button--ghost"
+                  type="button"
+                  onClick={clearAdvancedFilters}
+                  disabled={!activeSidebarFilters.length}
+                >
+                  Limpar tudo
+                </button>
+              </div>
+
+              <div className="filter-sidebar__chips">
+                {activeSidebarFilters.length ? (
+                  activeSidebarFilters.map((filter) => (
+                    <ActiveFilterChip
+                      key={filter.key}
+                      label={filter.label}
+                      value={filter.value}
+                      onClear={filter.onClear}
+                    />
+                  ))
+                ) : (
+                  <p className="filter-sidebar__empty">
+                    Nenhum filtro avancado ativo.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="filter-sidebar__section">
+              <div className="filter-sidebar__block">
+                <label htmlFor="action-filter">Insight</label>
+                <select
+                  id="action-filter"
+                  value={insight}
+                  onChange={(event) => setInsight(event.target.value)}
+                >
+                  {insights.map((item) => (
+                    <option key={item} value={item}>
+                      {item === "all" ? "Todos os insights" : item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="filter-sidebar__block">
+                <label htmlFor="sort-select">Ordenar por</label>
+                <select
+                  id="sort-select"
+                  value={sortBy}
+                  onChange={(event) => setSortBy(event.target.value)}
+                >
+                  <option value="score">Maior score</option>
+                  <option value="growth">Maior crescimento</option>
+                  <option value="stars">Mais stars</option>
+                  <option value="recent">Mais recente</option>
+                </select>
+              </div>
+
+              <div className="filter-sidebar__block filter-sidebar__block--range">
+                <label htmlFor="score-range">
+                  Score minimo <span>{minScore}</span>
+                </label>
+                <input
+                  id="score-range"
+                  type="range"
+                  min="40"
+                  max="90"
+                  value={minScore}
+                  onChange={(event) => setMinScore(Number(event.target.value))}
+                />
+              </div>
+
+              <div className="filter-sidebar__block filter-sidebar__block--toggle">
+                <div>
+                  <span className="filter-sidebar__label">Watchlist</span>
+                  <p className="filter-sidebar__hint">
+                    Mostrar apenas projetos salvos.
+                  </p>
+                </div>
+                <button
+                  className={`toggle-pill ${showOnlyWatchlist ? "is-active" : ""}`}
+                  type="button"
+                  onClick={() => setShowOnlyWatchlist((current) => !current)}
+                >
+                  {showOnlyWatchlist ? "Ativo" : "Desativado"}
+                </button>
+              </div>
+            </div>
+          </aside>
+
           <section className="workspace__board board panel">
             <div className="section-heading section-head">
               <div>
