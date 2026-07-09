@@ -144,6 +144,7 @@ function CategoryFilterMenu({ options, selectedValue, onSelect }) {
 
 function LanguageFilterMenu({ options, selectedValues, onChange }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -173,6 +174,9 @@ function LanguageFilterMenu({ options, selectedValues, onChange }) {
   }, [isOpen]);
 
   const languageOptions = options.filter((option) => option !== "all");
+  const filteredLanguageOptions = languageOptions.filter((option) =>
+    option.toLowerCase().includes(searchTerm.trim().toLowerCase())
+  );
   const triggerLabel =
     selectedValues.length === 0
       ? "Todas as linguagens"
@@ -212,6 +216,18 @@ function LanguageFilterMenu({ options, selectedValues, onChange }) {
             role="listbox"
             aria-labelledby="language-filter-trigger"
           >
+            <div className="filter-menu__search">
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Buscar linguagem"
+                aria-label="Buscar linguagem"
+              />
+            </div>
+
+            <div className="filter-menu__caption">Linguagens disponiveis</div>
+
             <button
               className={`filter-menu__option ${selectedValues.length === 0 ? "is-selected" : ""}`}
               type="button"
@@ -225,7 +241,7 @@ function LanguageFilterMenu({ options, selectedValues, onChange }) {
 
             <div className="filter-menu__divider" />
 
-            {languageOptions.map((option) => {
+            {filteredLanguageOptions.length ? filteredLanguageOptions.map((option) => {
               const isSelected = selectedValues.includes(option);
 
               return (
@@ -233,18 +249,17 @@ function LanguageFilterMenu({ options, selectedValues, onChange }) {
                   key={option}
                   className={`filter-menu__checkbox-option ${isSelected ? "is-selected" : ""}`}
                 >
+                  <span className="filter-menu__checkbox-label">{option}</span>
                   <input
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => toggleLanguage(option)}
                   />
-                  <span className="filter-menu__checkbox-indicator" aria-hidden="true">
-                    {isSelected ? "✓" : ""}
-                  </span>
-                  <span className="filter-menu__checkbox-label">{option}</span>
                 </label>
               );
-            })}
+            }) : (
+              <div className="filter-menu__empty">Nenhuma linguagem encontrada.</div>
+            )}
           </div>
         ) : null}
       </div>
