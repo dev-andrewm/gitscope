@@ -3,3 +3,5 @@ dist
 .DS_Store
 .env
 .env.local
+ROADMAP.md
+DEVELOPMENT.md
