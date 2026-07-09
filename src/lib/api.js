@@ -118,20 +118,13 @@ async function request(path, options = {}) {
 }
 
 /**
- * @param {Record<string, string | string[] | number | boolean | null | undefined>} filters
+ * @param {Record<string, string | number | boolean | null | undefined>} filters
  * @returns {Promise<ProjectListResponse>}
  */
 export function fetchProjects(filters) {
   const params = new URLSearchParams();
 
   Object.entries(filters).forEach(([key, value]) => {
-    if (Array.isArray(value)) {
-      value
-        .filter((item) => item !== undefined && item !== null && item !== "" && item !== "all")
-        .forEach((item) => params.append(key, String(item)));
-      return;
-    }
-
     if (value !== undefined && value !== null && value !== "" && value !== "all") {
       params.set(key, String(value));
     }

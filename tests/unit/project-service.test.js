@@ -25,18 +25,4 @@ describe("project service filters", () => {
 
     expect(filteredResponse.available_filters.categories).toEqual(baselineCategories);
   });
-
-  test("supports filtering by more than one language at the same time", () => {
-    const selectedLanguages = ["Python", "TypeScript"];
-    const filteredResponse = listProjects({
-      language: selectedLanguages,
-    });
-
-    expect(filteredResponse.items.length).toBeGreaterThan(0);
-    expect(
-      filteredResponse.items.every((project) =>
-        selectedLanguages.includes(project.language)
-      )
-    ).toBe(true);
-  });
 });
