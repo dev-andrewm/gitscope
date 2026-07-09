@@ -79,6 +79,10 @@ function isoDaysAgo(daysAgo) {
   return date.toISOString();
 }
 
+function sortFilterValues(values) {
+  return [...new Set(values)].sort((left, right) => left.localeCompare(right, "pt-BR"));
+}
+
 /**
  * @param {SampleProject} project
  * @param {Set<string>} [watchlist]
@@ -178,6 +182,48 @@ function buildProject(project, watchlist = new Set()) {
   };
 }
 
+function matchesProject(project, filters = {}) {
+  const minScore = Number(filters.min_score) || 0;
+  const search = String(filters.search || "").trim().toLowerCase();
+
+  if (filters.category && filters.category !== "all" && project.category !== filters.category) {
+    return false;
+  }
+
+  if (filters.insight && filters.insight !== "all" && project.insight !== filters.insight) {
+    return false;
+  }
+
+  if (filters.language && filters.language !== "all" && project.language !== filters.language) {
+    return false;
+  }
+
+  if (filters.watchlist_only === "true" && !project.saved) {
+    return false;
+  }
+
+  if (project.metrics.score < minScore) {
+    return false;
+  }
+
+  if (!search) {
+    return true;
+  }
+
+  const haystack = [
+    project.repo_name,
+    project.owner_login,
+    project.description,
+    project.category,
+    project.language,
+    ...project.topics,
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  return haystack.includes(search);
+}
+
 /**
  * @param {Record<string, string | number | undefined>} [filters]
  * @param {Set<string>} [watchlist]
@@ -186,50 +232,12 @@ function buildProject(project, watchlist = new Set()) {
 export function listProjects(filters = {}, watchlist = new Set()) {
   const page = Math.max(1, Number(filters.page) || 1);
   const pageSize = Math.min(50, Math.max(1, Number(filters.page_size) || 20));
-  const minScore = Number(filters.min_score) || 0;
-  const search = String(filters.search || "").trim().toLowerCase();
-
-  const items = sampleProjects
+  const allProjects = sampleProjects
     .map((project) => buildProject(project, watchlist))
-    .filter(Boolean)
-    .filter((project) => {
-      if (filters.category && filters.category !== "all" && project.category !== filters.category) {
-        return false;
-      }
+    .filter(Boolean);
 
-      if (filters.insight && filters.insight !== "all" && project.insight !== filters.insight) {
-        return false;
-      }
-
-      if (filters.language && filters.language !== "all" && project.language !== filters.language) {
-        return false;
-      }
-
-      if (filters.watchlist_only === "true" && !project.saved) {
-        return false;
-      }
-
-      if (project.metrics.score < minScore) {
-        return false;
-      }
-
-      if (!search) {
-        return true;
-      }
-
-      const haystack = [
-        project.repo_name,
-        project.owner_login,
-        project.description,
-        project.category,
-        project.language,
-        ...project.topics,
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(search);
-    })
+  const items = allProjects
+    .filter((project) => matchesProject(project, filters))
     .sort((left, right) => {
       switch (filters.sort) {
         case "growth":
@@ -254,9 +262,21 @@ export function listProjects(filters = {}, watchlist = new Set()) {
     total: items.length,
     freshness: SAMPLE_FRESHNESS,
     available_filters: {
-      categories: [...new Set(items.map((project) => project.category))],
-      insights: [...new Set(items.map((project) => project.insight))],
-      languages: [...new Set(items.map((project) => project.language))],
+      categories: sortFilterValues(
+        allProjects
+          .filter((project) => matchesProject(project, { ...filters, category: "all" }))
+          .map((project) => project.category)
+      ),
+      insights: sortFilterValues(
+        allProjects
+          .filter((project) => matchesProject(project, { ...filters, insight: "all" }))
+          .map((project) => project.insight)
+      ),
+      languages: sortFilterValues(
+        allProjects
+          .filter((project) => matchesProject(project, { ...filters, language: "all" }))
+          .map((project) => project.language)
+      ),
     },
   };
 }

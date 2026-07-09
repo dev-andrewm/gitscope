@@ -81,6 +81,33 @@ function buildWhereClause(filters = {}, values = []) {
   return where.length ? `where ${where.join(" and ")}` : "";
 }
 
+function appendWhereCondition(whereClause, condition) {
+  if (!condition) {
+    return whereClause;
+  }
+
+  return `${whereClause ? `${whereClause} and` : "where"} ${condition}`;
+}
+
+function buildScopedQuery(filters = {}, watchlistIds = null) {
+  const values = [];
+
+  if (watchlistIds) {
+    values.push(watchlistIds);
+  }
+
+  const whereClause = buildWhereClause(filters, values);
+  const scopedWhereClause = appendWhereCondition(
+    whereClause,
+    watchlistIds ? `r.project_key = any($1)` : ""
+  );
+
+  return {
+    values,
+    whereClause: scopedWhereClause,
+  };
+}
+
 function buildSortClause(sort) {
   switch (sort) {
     case "growth":
@@ -194,13 +221,10 @@ function baseSelectClause() {
 }
 
 export async function listProjects(filters = {}, watchlist = new Set()) {
-  const values = [];
   const shouldFilterWatchlist = filters.watchlist_only === "true";
-  let watchlistParamIndex = null;
+  const watchlistIds = shouldFilterWatchlist ? [...watchlist] : null;
 
   if (shouldFilterWatchlist) {
-    const watchlistIds = [...watchlist];
-
     if (!watchlistIds.length) {
       const freshness = await getFreshnessSummary();
       return {
@@ -216,50 +240,64 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
         },
       };
     }
-
-    values.push(watchlistIds);
-    watchlistParamIndex = values.length;
   }
 
-  const whereClause = buildWhereClause(filters, values);
+  const listScope = buildScopedQuery(filters, watchlistIds);
+  const categoryScope = buildScopedQuery({ ...filters, category: "all" }, watchlistIds);
+  const insightScope = buildScopedQuery({ ...filters, insight: "all" }, watchlistIds);
+  const languageScope = buildScopedQuery({ ...filters, language: "all" }, watchlistIds);
   const page = Math.max(1, Number(filters.page) || 1);
   const pageSize = Math.min(50, Math.max(1, Number(filters.page_size) || 20));
   const sortClause = buildSortClause(filters.sort);
-  const watchlistWhereClause = shouldFilterWatchlist
-    ? `${whereClause ? `${whereClause} and` : "where"} r.project_key = any($${watchlistParamIndex})`
-    : whereClause;
+  const itemValues = [...listScope.values, pageSize, (page - 1) * pageSize];
 
-  const baseClause = `${baseSelectClause()} ${baseFromClause()} ${watchlistWhereClause}`;
-
-  values.push(pageSize);
-  values.push((page - 1) * pageSize);
-
-  const [itemsResult, countResult, filtersResult, freshness] = await Promise.all([
-    query(`${baseClause} ${sortClause} limit $${values.length - 1} offset $${values.length}`, values),
-    query(
-      `select count(*)::int as total ${baseFromClause()} ${watchlistWhereClause}`,
-      values.slice(0, values.length - 2)
-    ),
-    query(
-      `
-        select
-          array_remove(array_agg(distinct language), null) as languages,
-          array_remove(array_agg(distinct category), null) as categories,
-          array_remove(array_agg(distinct insight), null) as insights
-        from (
-          select
-            r.language,
-            classification.category,
-            score.insight
-          ${baseFromClause()}
-          ${watchlistWhereClause}
-        ) enriched
-      `,
-      values.slice(0, values.length - 2)
-    ),
-    getFreshnessSummary(),
-  ]);
-
+  const [itemsResult, countResult, categoriesResult, insightsResult, languagesResult, freshness] =
+    await Promise.all([
+      query(
+        `${baseSelectClause()} ${baseFromClause()} ${listScope.whereClause} ${sortClause} limit $${
+          itemValues.length - 1
+        } offset $${itemValues.length}`,
+        itemValues
+      ),
+      query(
+        `select count(*)::int as total ${baseFromClause()} ${listScope.whereClause}`,
+        listScope.values
+      ),
+      query(
+        `
+          select array_remove(array_agg(distinct category order by category), null) as categories
+          from (
+            select classification.category
+            ${baseFromClause()}
+            ${categoryScope.whereClause}
+          ) enriched
+        `,
+        categoryScope.values
+      ),
+      query(
+        `
+          select array_remove(array_agg(distinct insight order by insight), null) as insights
+          from (
+            select score.insight
+            ${baseFromClause()}
+            ${insightScope.whereClause}
+          ) enriched
+        `,
+        insightScope.values
+      ),
+      query(
+        `
+          select array_remove(array_agg(distinct language order by language), null) as languages
+          from (
+            select r.language
+            ${baseFromClause()}
+            ${languageScope.whereClause}
+          ) enriched
+        `,
+        languageScope.values
+      ),
+      getFreshnessSummary(),
+    ]);
   return {
     items: itemsResult.rows.map((row) => mapRowToProject(row, watchlist)),
     page,
@@ -267,9 +305,9 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
     total: countResult.rows[0]?.total || 0,
     freshness,
     available_filters: {
-      categories: filtersResult.rows[0]?.categories || [],
-      insights: filtersResult.rows[0]?.insights || [],
-      languages: filtersResult.rows[0]?.languages || [],
+      categories: categoriesResult.rows[0]?.categories || [],
+      insights: insightsResult.rows[0]?.insights || [],
+      languages: languagesResult.rows[0]?.languages || [],
     },
   };
 }
