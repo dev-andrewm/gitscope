@@ -142,6 +142,93 @@ function CategoryFilterMenu({ options, selectedValue, onSelect }) {
   );
 }
 
+function LanguageFilterBlock({ options, selectedValues, onChange }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredOptions = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    if (!normalizedSearch) {
+      return options;
+    }
+
+    return options.filter((option) => option.toLowerCase().includes(normalizedSearch));
+  }, [options, searchTerm]);
+
+  function toggleLanguage(option) {
+    if (selectedValues.includes(option)) {
+      onChange(selectedValues.filter((value) => value !== option));
+      return;
+    }
+
+    onChange([...selectedValues, option]);
+  }
+
+  return (
+    <div className="filter-sidebar__block filter-sidebar__block--language language-filter">
+      <button
+        className={`language-filter__header ${isExpanded ? "is-expanded" : ""}`}
+        type="button"
+        onClick={() => setIsExpanded((current) => !current)}
+        aria-expanded={isExpanded}
+      >
+        <div>
+          <span className="filter-sidebar__label">Linguagem</span>
+          <p className="language-filter__summary">
+            {selectedValues.length
+              ? `${selectedValues.length} selecionada${selectedValues.length > 1 ? "s" : ""}`
+              : "Sem filtro aplicado"}
+          </p>
+        </div>
+        <span className="language-filter__caret" aria-hidden="true">
+          {isExpanded ? "⌃" : "⌄"}
+        </span>
+      </button>
+
+      {isExpanded ? (
+        <div className="language-filter__content">
+          <div className="language-filter__search">
+            <input
+              type="search"
+              placeholder="Buscar linguagem"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              aria-label="Buscar linguagem"
+            />
+          </div>
+
+          <p className="language-filter__caption">Selecionar linguagens</p>
+
+          <div className="language-filter__list">
+            {filteredOptions.length ? (
+              filteredOptions.map((option) => {
+                const isSelected = selectedValues.includes(option);
+
+                return (
+                  <label
+                    key={option}
+                    className={`language-filter__option ${isSelected ? "is-selected" : ""}`}
+                  >
+                    <span className="language-filter__option-label">{option}</span>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleLanguage(option)}
+                    />
+                  </label>
+                );
+              })
+            ) : (
+              <p className="language-filter__empty">Nenhuma linguagem encontrada.</p>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function ProjectCard({ project, active, saved, onSelect }) {
   return (
     <article
@@ -323,6 +410,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [selectedLanguages, setSelectedLanguages] = useState([]);
   const [insight, setInsight] = useState("all");
   const [sortBy, setSortBy] = useState("score");
   const [minScore, setMinScore] = useState(55);
@@ -346,6 +434,10 @@ export default function App() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [showOnlyWatchlist, setShowOnlyWatchlist] = useState(false);
   const watchlistKey = useMemo(() => [...watchlist].sort().join("|"), [watchlist]);
+  const selectedLanguagesKey = useMemo(
+    () => [...selectedLanguages].sort().join("|"),
+    [selectedLanguages]
+  );
   const watchlistAction = useWatchlistAction({
     onSuccess(result) {
       startTransition(() => {
@@ -377,6 +469,10 @@ export default function App() {
   const insights = useMemo(
     () => ["all", ...availableFilters.insights],
     [availableFilters.insights]
+  );
+  const languages = useMemo(
+    () => availableFilters.languages,
+    [availableFilters.languages]
   );
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(totalProjects / pageSize)),
@@ -423,6 +519,7 @@ export default function App() {
       try {
         const response = await fetchProjects({
           category,
+          language: selectedLanguages,
           insight,
           min_score: minScore,
           sort: sortBy,
@@ -457,11 +554,11 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [category, insight, minScore, page, pageSize, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
+  }, [category, insight, minScore, page, pageSize, selectedLanguagesKey, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
 
   useEffect(() => {
     setPage(1);
-  }, [category, insight, minScore, showOnlyWatchlist, sortBy, submittedSearch]);
+  }, [category, insight, minScore, selectedLanguagesKey, showOnlyWatchlist, sortBy, submittedSearch]);
 
   useEffect(() => {
     if (!projects.length) {
@@ -574,6 +671,16 @@ export default function App() {
       });
     }
 
+    selectedLanguages.forEach((language) => {
+      items.push({
+        key: `language-${language}`,
+        label: "Linguagem",
+        value: language,
+        onClear: () =>
+          setSelectedLanguages((current) => current.filter((item) => item !== language)),
+      });
+    });
+
     if (minScore > 55) {
       items.push({
         key: "min-score",
@@ -593,10 +700,11 @@ export default function App() {
     }
 
     return items;
-  }, [insight, minScore, showOnlyWatchlist]);
+  }, [insight, minScore, selectedLanguages, showOnlyWatchlist]);
 
   function clearAdvancedFilters() {
     setInsight("all");
+    setSelectedLanguages([]);
     setSortBy("score");
     setMinScore(55);
     setShowOnlyWatchlist(false);
@@ -747,6 +855,12 @@ export default function App() {
             </div>
 
             <div className="filter-sidebar__section">
+              <LanguageFilterBlock
+                options={languages}
+                selectedValues={selectedLanguages}
+                onChange={setSelectedLanguages}
+              />
+
               <div className="filter-sidebar__block">
                 <label htmlFor="action-filter">Insight</label>
                 <select
