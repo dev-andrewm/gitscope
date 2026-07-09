@@ -115,6 +115,9 @@ function DetailPanel({
           <div className="detail__metrics metric-strip">
             <span className="tag pill pill--metric">{project.owner_login}</span>
             <span className="tag pill pill--metric">
+              {formatCompact(project.stars_count)} stars
+            </span>
+            <span className="tag pill pill--metric">
               confianca {Math.round(project.confidence * 100)}%
             </span>
           </div>
