@@ -314,6 +314,12 @@ main {
   margin-bottom: 22px;
 }
 
+.search-bar {
+  position: relative;
+  z-index: 12;
+  overflow: visible;
+}
+
 .control-group {
   display: grid;
   gap: 8px;
