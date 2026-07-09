@@ -262,11 +262,7 @@ export function listProjects(filters = {}, watchlist = new Set()) {
     total: items.length,
     freshness: SAMPLE_FRESHNESS,
     available_filters: {
-      categories: sortFilterValues(
-        allProjects
-          .filter((project) => matchesProject(project, { ...filters, category: "all" }))
-          .map((project) => project.category)
-      ),
+      categories: sortFilterValues(allProjects.map((project) => project.category)),
       insights: sortFilterValues(
         allProjects
           .filter((project) => matchesProject(project, { ...filters, insight: "all" }))

@@ -12,4 +12,17 @@ describe("project service filters", () => {
     expect(filteredResponse.items.length).toBeGreaterThan(0);
     expect(filteredResponse.available_filters.categories).toEqual(allCategories);
   });
+
+  test("keeps all category options available even with other active filters", () => {
+    const baselineCategories = listProjects({}).available_filters.categories;
+    const selectedCategory = baselineCategories[0];
+
+    const filteredResponse = listProjects({
+      category: selectedCategory,
+      min_score: 70,
+      search: "agent",
+    });
+
+    expect(filteredResponse.available_filters.categories).toEqual(baselineCategories);
+  });
 });

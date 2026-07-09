@@ -243,7 +243,7 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
   }
 
   const listScope = buildScopedQuery(filters, watchlistIds);
-  const categoryScope = buildScopedQuery({ ...filters, category: "all" }, watchlistIds);
+  const categoryScope = buildScopedQuery({}, watchlistIds);
   const insightScope = buildScopedQuery({ ...filters, insight: "all" }, watchlistIds);
   const languageScope = buildScopedQuery({ ...filters, language: "all" }, watchlistIds);
   const page = Math.max(1, Number(filters.page) || 1);
