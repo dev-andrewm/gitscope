@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import {
   fetchProject,
   fetchProjects,
@@ -209,6 +209,7 @@ function DetailPanel({
 
 export default function App() {
   const [search, setSearch] = useState("");
+  const [submittedSearch, setSubmittedSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [insight, setInsight] = useState("all");
   const [sortBy, setSortBy] = useState("score");
@@ -231,7 +232,6 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [showOnlyWatchlist, setShowOnlyWatchlist] = useState(false);
-  const deferredSearch = useDeferredValue(search);
   const watchlistKey = useMemo(() => [...watchlist].sort().join("|"), [watchlist]);
   const watchlistAction = useWatchlistAction({
     onSuccess(result) {
@@ -313,7 +313,7 @@ export default function App() {
           insight,
           min_score: minScore,
           sort: sortBy,
-          search: deferredSearch,
+          search: submittedSearch,
           watchlist_only: showOnlyWatchlist,
           page,
           page_size: pageSize,
@@ -344,11 +344,11 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [category, deferredSearch, insight, minScore, page, pageSize, showOnlyWatchlist, sortBy, watchlistKey]);
+  }, [category, insight, minScore, page, pageSize, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
 
   useEffect(() => {
     setPage(1);
-  }, [category, deferredSearch, insight, minScore, showOnlyWatchlist, sortBy]);
+  }, [category, insight, minScore, showOnlyWatchlist, sortBy, submittedSearch]);
 
   useEffect(() => {
     if (!projects.length) {
@@ -489,6 +489,11 @@ export default function App() {
     setShowOnlyWatchlist(false);
   }
 
+  function handleSubmitSearch(event) {
+    event.preventDefault();
+    setSubmittedSearch(search.trim());
+  }
+
   function handleOpenDetail(projectId) {
     setSelectedId(projectId);
     setIsDetailOpen(true);
@@ -558,16 +563,30 @@ export default function App() {
         ) : null}
 
         <section className="search-bar panel">
-          <div className="search-bar__group control-group">
+          <form className="search-bar__group control-group" onSubmit={handleSubmitSearch}>
             <label htmlFor="search-input">Buscar projeto</label>
-            <input
-              id="search-input"
-              type="search"
-              placeholder="Ex.: support, observability, shopify..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
+            <div className="search-input-wrap">
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Ex.: support, observability, shopify..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <button
+                className="search-input-wrap__button"
+                type="submit"
+                aria-label="Buscar projetos"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M10.5 4a6.5 6.5 0 1 0 4.03 11.6l4.43 4.44 1.41-1.42-4.43-4.43A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+            </div>
+          </form>
 
           <div className="search-bar__group control-group">
             <label htmlFor="category-filter">Categoria</label>
