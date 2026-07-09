@@ -7,6 +7,33 @@ import {
 } from "./lib/api";
 import { useWatchlistAction } from "./hooks/useWatchlistAction.js";
 
+const insightRules = [
+  {
+    insight: "Analisar esta semana",
+    tone: "analisar",
+    criteria: "Score total >= 78, comercial >= 70 e atualizado nos ultimos 7 dias.",
+    summary: "Projeto forte, quente e com sinal comercial claro.",
+  },
+  {
+    insight: "Monitorar",
+    tone: "monitorar",
+    criteria: "Estado padrao quando o repositorio nao dispara nenhuma regra extrema.",
+    summary: "Vale acompanhar, mas ainda sem urgencia de analise.",
+  },
+  {
+    insight: "Possivel oportunidade",
+    tone: "oportunidade",
+    criteria: "Crescimento em 30 dias >= 35 e score total >= 68.",
+    summary: "Projeto acelerando e merecendo entrar no radar.",
+  },
+  {
+    insight: "Ignorar por agora",
+    tone: "ignorar",
+    criteria: "Mais de 30 dias sem update ou atividade < 45.",
+    summary: "Frio demais para priorizacao de curto prazo.",
+  },
+];
+
 function formatCompact(value) {
   return new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(value);
 }
@@ -870,6 +897,36 @@ export default function App() {
               <h4>Decisao</h4>
               <p>Traduz sinais em score e insight acionavel para o time.</p>
             </article>
+          </div>
+
+          <div className="method__rules insight-rules">
+            <div className="insight-rules__header">
+              <p className="eyebrow">Regra de decisao</p>
+              <h4>Como cada insight e definido</h4>
+            </div>
+
+            <div className="insight-rules__table-wrap">
+              <table className="insight-rules__table">
+                <thead>
+                  <tr>
+                    <th>Insight</th>
+                    <th>Quando cai nessa faixa</th>
+                    <th>Leitura pratica</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {insightRules.map((rule) => (
+                    <tr key={rule.insight}>
+                      <td>
+                        <span className={`badge ${rule.tone}`}>{rule.insight}</span>
+                      </td>
+                      <td>{rule.criteria}</td>
+                      <td>{rule.summary}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       </main>

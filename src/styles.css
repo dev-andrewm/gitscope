@@ -630,6 +630,60 @@ main {
   font-size: 0.92rem;
 }
 
+.insight-rules {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.insight-rules__header {
+  margin-bottom: 16px;
+}
+
+.insight-rules__header h4 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-family: var(--font-display);
+}
+
+.insight-rules__table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.insight-rules__table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.insight-rules__table th,
+.insight-rules__table td {
+  padding: 16px 18px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.insight-rules__table th {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.insight-rules__table td {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.insight-rules__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 .project-card {
   padding: 18px;
   border-radius: var(--radius-md);
