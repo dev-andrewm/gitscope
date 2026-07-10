@@ -283,7 +283,7 @@ Conclusão:
 
 ## Bloco 9: Extração de Componentes de Apresentação
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -309,6 +309,15 @@ Entregáveis:
 Critério de saída:
 
 - `App.jsx` deixa de carregar blocos extensos de JSX e passa a orquestrar composição
+
+Conclusão:
+
+- componentes de filtros foram extraídos para `src/components/filters/`
+- componentes de projeto e detalhe foram extraídos para `src/components/projects/`
+- componentes de layout da busca, sidebar e paginação foram extraídos para `src/components/layout/`
+- `StatCard` foi extraído para `src/components/stats/`
+- `App.jsx` passou a orquestrar componentes maiores em vez de carregar todo o JSX do dashboard
+- `App.jsx` foi reduzido de 1184 para 600 linhas sem mudança intencional de comportamento
 
 ## Bloco 10: Extração da Orquestração de Estado
 
