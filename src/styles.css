@@ -564,6 +564,8 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 
 .filter-chip {
