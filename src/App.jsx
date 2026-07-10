@@ -785,7 +785,7 @@ export default function App() {
                   id="score-range"
                   type="range"
                   min="40"
-                  max="90"
+                  max="100"
                   value={minScore}
                   onChange={(event) => setMinScore(Number(event.target.value))}
                 />
