@@ -873,9 +873,10 @@ main {
 }
 
 .score-pill {
-  min-width: 74px;
+  min-width: 118px;
   justify-content: center;
   font-family: var(--font-data);
+  font-size: 0.86rem;
   color: var(--bg);
   background: linear-gradient(90deg, var(--accent), #d3ff90);
   border-radius: 999px;

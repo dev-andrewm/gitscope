@@ -196,7 +196,7 @@ function ProjectCard({ project, active, saved, onSelect }) {
             Abrir no GitHub
           </a>
           <span className="score-pill project-card__score-pill">
-            {saved ? "salvo" : project.metrics.commercial}
+            {saved ? "salvo" : `comercial ${project.metrics.commercial}`}
           </span>
         </div>
       </div>
