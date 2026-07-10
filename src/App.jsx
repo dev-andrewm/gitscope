@@ -791,7 +791,7 @@ export default function App() {
               </div>
 
               <div className="filter-sidebar__block filter-sidebar__block--toggle">
-                <span className="filter-sidebar__label">Só watchlist</span>
+                <span className="filter-sidebar__label">Watchlist</span>
                 <button
                   className={`toggle-switch ${showOnlyWatchlist ? "is-active" : ""}`}
                   type="button"
