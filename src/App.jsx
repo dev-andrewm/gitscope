@@ -432,6 +432,7 @@ export default function App() {
   const [freshness, setFreshness] = useState(null);
   const [detailProject, setDetailProject] = useState(null);
   const [watchlist, setWatchlist] = useState(new Set());
+  const [languageCatalog, setLanguageCatalog] = useState([]);
   const [availableFilters, setAvailableFilters] = useState({
     categories: [],
     insights: [],
@@ -481,7 +482,7 @@ export default function App() {
     const counts = availableFilters.language_counts || {};
     const mergedOptions = new Map();
 
-    availableFilters.languages.forEach((language) => {
+    languageCatalog.forEach((language) => {
       if (!language) {
         return;
       }
@@ -506,7 +507,7 @@ export default function App() {
     return [...mergedOptions.values()].sort((left, right) =>
       left.value.localeCompare(right.value, "pt-BR")
     );
-  }, [availableFilters.language_counts, availableFilters.languages, selectedLanguages]);
+  }, [availableFilters.language_counts, languageCatalog, selectedLanguages]);
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(totalProjects / pageSize)),
     [pageSize, totalProjects]
@@ -569,6 +570,11 @@ export default function App() {
         setProjects(response.items);
         setTotalProjects(response.total);
         setAvailableFilters(response.available_filters);
+        setLanguageCatalog((current) =>
+          [...new Set([...current, ...(response.available_filters.languages || [])])].sort((left, right) =>
+            left.localeCompare(right, "pt-BR")
+          )
+        );
         setFreshness(response.freshness || null);
       } catch (requestError) {
         if (!cancelled) {
