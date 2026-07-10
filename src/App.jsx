@@ -320,6 +320,7 @@ function DetailPanel({
 }
 
 export default function App() {
+  const pageSizeOptions = [10, 20, 50];
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -328,7 +329,7 @@ export default function App() {
   const [minScore, setMinScore] = useState(55);
   const [projects, setProjects] = useState([]);
   const [page, setPage] = useState(1);
-  const [pageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(20);
   const [totalProjects, setTotalProjects] = useState(0);
   const [stats, setStats] = useState(null);
   const [freshness, setFreshness] = useState(null);
@@ -461,7 +462,7 @@ export default function App() {
 
   useEffect(() => {
     setPage(1);
-  }, [category, insight, minScore, showOnlyWatchlist, sortBy, submittedSearch]);
+  }, [category, insight, minScore, pageSize, showOnlyWatchlist, sortBy, submittedSearch]);
 
   useEffect(() => {
     if (!projects.length) {
@@ -849,6 +850,20 @@ export default function App() {
             </div>
 
             <div className="pagination-bar pagination">
+              <label className="pagination-size">
+                <span>Por pagina</span>
+                <select
+                  value={pageSize}
+                  onChange={(event) => setPageSize(Number(event.target.value))}
+                  disabled={isLoadingList}
+                >
+                  {pageSizeOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button
                 className="ghost-button button button--ghost"
                 type="button"

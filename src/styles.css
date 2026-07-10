@@ -680,6 +680,28 @@ main {
   font-size: 0.92rem;
 }
 
+.pagination-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.pagination-size select {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(3, 12, 15, 0.52);
+  color: var(--text);
+  padding: 9px 12px;
+  outline: none;
+}
+
+.pagination-size select:focus {
+  border-color: rgba(109, 226, 210, 0.6);
+  box-shadow: 0 0 0 3px rgba(109, 226, 210, 0.12);
+}
+
 .insight-rules {
   margin-top: 24px;
   padding-top: 24px;
