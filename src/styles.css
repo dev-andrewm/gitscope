@@ -853,6 +853,11 @@ main {
   gap: 10px;
 }
 
+.card-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .metric-strip {
   display: flex;
   flex-wrap: wrap;
@@ -882,6 +887,12 @@ main {
   border-radius: 999px;
   padding: 10px 12px;
   font-weight: 800;
+}
+
+.score-pill--secondary {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .empty-state {

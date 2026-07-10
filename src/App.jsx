@@ -195,9 +195,14 @@ function ProjectCard({ project, active, saved, onSelect }) {
           >
             Abrir no GitHub
           </a>
-          <span className="score-pill project-card__score-pill">
-            {saved ? "salvo" : `comercial ${project.metrics.commercial}`}
-          </span>
+          <div className="project-card__score-group metric-strip">
+            <span className="score-pill score-pill--secondary project-card__score-pill">
+              total {project.metrics.score}
+            </span>
+            <span className="score-pill project-card__score-pill">
+              {saved ? "salvo" : `comercial ${project.metrics.commercial}`}
+            </span>
+          </div>
         </div>
       </div>
     </article>
