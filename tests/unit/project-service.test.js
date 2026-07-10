@@ -25,4 +25,22 @@ describe("project service filters", () => {
 
     expect(filteredResponse.available_filters.categories).toEqual(baselineCategories);
   });
+
+  test("filters by selected languages and keeps the full language option list available", () => {
+    const baselineLanguages = listProjects({}).available_filters.languages;
+    const selectedLanguages = baselineLanguages.slice(0, Math.min(2, baselineLanguages.length));
+
+    expect(selectedLanguages.length).toBeGreaterThan(0);
+
+    const filteredResponse = listProjects({ language: selectedLanguages });
+
+    expect(filteredResponse.items.length).toBeGreaterThan(0);
+    expect(filteredResponse.items.every((project) => selectedLanguages.includes(project.language))).toBe(true);
+    expect(filteredResponse.available_filters.languages).toEqual(baselineLanguages);
+    expect(filteredResponse.available_filters.language_counts[selectedLanguages[0]]).toBeGreaterThan(0);
+
+    if (selectedLanguages[1]) {
+      expect(filteredResponse.available_filters.language_counts[selectedLanguages[1]]).toBeGreaterThan(0);
+    }
+  });
 });

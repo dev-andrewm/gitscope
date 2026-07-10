@@ -57,7 +57,12 @@ import { analyzeRepository, scoreRepository } from "./repo-analyzer.js";
  * @property {number} page_size
  * @property {number} total
  * @property {SampleFreshness} freshness
- * @property {{ categories: string[], insights: string[], languages: string[] }} available_filters
+ * @property {{
+ *   categories: string[],
+ *   insights: string[],
+ *   languages: string[],
+ *   language_counts: Record<string, number>,
+ * }} available_filters
  */
 
 const REFERENCE_DATE = new Date("2026-03-31T00:00:00.000Z");
@@ -265,6 +270,17 @@ export function listProjects(filters = {}, watchlist = new Set()) {
 
   const start = (page - 1) * pageSize;
   const pagedItems = items.slice(start, start + pageSize);
+  const projectsForLanguageOptions = allProjects.filter((project) =>
+    matchesProject(project, { ...filters, language: "all" })
+  );
+  const languageCounts = projectsForLanguageOptions.reduce((counts, project) => {
+    if (!project.language) {
+      return counts;
+    }
+
+    counts[project.language] = (counts[project.language] || 0) + 1;
+    return counts;
+  }, /** @type {Record<string, number>} */ ({}));
 
   return {
     items: pagedItems,
@@ -279,11 +295,8 @@ export function listProjects(filters = {}, watchlist = new Set()) {
           .filter((project) => matchesProject(project, { ...filters, insight: "all" }))
           .map((project) => project.insight)
       ),
-      languages: sortFilterValues(
-        allProjects
-          .filter((project) => matchesProject(project, { ...filters, language: "all" }))
-          .map((project) => project.language)
-      ),
+      languages: sortFilterValues(projectsForLanguageOptions.map((project) => project.language)),
+      language_counts: languageCounts,
     },
   };
 }

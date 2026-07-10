@@ -142,6 +142,97 @@ function CategoryFilterMenu({ options, selectedValue, onSelect }) {
   );
 }
 
+function LanguageFilterPanel({ options, selectedValues, onToggleLanguage, onClearLanguages }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const visibleOptions = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    if (!query) {
+      return options;
+    }
+
+    return options.filter((option) => option.value.toLowerCase().includes(query));
+  }, [options, search]);
+
+  const selectedCount = selectedValues.length;
+  const selectedSummary =
+    selectedCount === 0
+      ? "Todas"
+      : selectedCount === 1
+        ? selectedValues[0]
+        : `${selectedCount} selecionadas`;
+
+  return (
+    <div className="filter-sidebar__block filter-sidebar__block--language">
+      <div className="accordion-filter">
+        <button
+          className={`accordion-filter__trigger ${isOpen ? "is-open" : ""}`}
+          type="button"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((current) => !current)}
+        >
+          <span className="accordion-filter__heading">
+            <span className="filter-sidebar__label">Linguagem</span>
+            <span className="accordion-filter__summary">{selectedSummary}</span>
+          </span>
+          <span className="accordion-filter__caret" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+
+        {isOpen ? (
+          <div className="accordion-filter__panel">
+            <div className="accordion-filter__toolbar">
+              <input
+                className="accordion-filter__search"
+                type="search"
+                placeholder="Buscar linguagem"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <button
+                className="ghost-button button button--ghost accordion-filter__clear"
+                type="button"
+                onClick={onClearLanguages}
+                disabled={!selectedCount}
+              >
+                Limpar
+              </button>
+            </div>
+
+            <div className="accordion-filter__options" role="group" aria-label="Filtrar por linguagem">
+              {visibleOptions.length ? (
+                visibleOptions.map((option) => {
+                  const isSelected = selectedValues.includes(option.value);
+
+                  return (
+                    <label className="language-option" key={option.value}>
+                      <span className="language-option__meta">
+                        <span className="language-option__name">{option.value}</span>
+                        <span className="language-option__count">{formatCompact(option.count)}</span>
+                      </span>
+                      <input
+                        className="language-option__checkbox"
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => onToggleLanguage(option.value)}
+                      />
+                    </label>
+                  );
+                })
+              ) : (
+                <p className="filter-sidebar__hint">Nenhuma linguagem encontrada.</p>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function ProjectCard({ project, active, saved, onSelect }) {
   return (
     <article
@@ -329,6 +420,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [selectedLanguages, setSelectedLanguages] = useState([]);
   const [insight, setInsight] = useState("all");
   const [sortBy, setSortBy] = useState("score");
   const [minScore, setMinScore] = useState(55);
@@ -344,6 +436,7 @@ export default function App() {
     categories: [],
     insights: [],
     languages: [],
+    language_counts: {},
   });
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
@@ -384,6 +477,36 @@ export default function App() {
     () => ["all", ...availableFilters.insights],
     [availableFilters.insights]
   );
+  const languageOptions = useMemo(() => {
+    const counts = availableFilters.language_counts || {};
+    const mergedOptions = new Map();
+
+    availableFilters.languages.forEach((language) => {
+      if (!language) {
+        return;
+      }
+
+      mergedOptions.set(language, {
+        value: language,
+        count: counts[language] || 0,
+      });
+    });
+
+    selectedLanguages.forEach((language) => {
+      if (!language || mergedOptions.has(language)) {
+        return;
+      }
+
+      mergedOptions.set(language, {
+        value: language,
+        count: counts[language] || 0,
+      });
+    });
+
+    return [...mergedOptions.values()].sort((left, right) =>
+      left.value.localeCompare(right.value, "pt-BR")
+    );
+  }, [availableFilters.language_counts, availableFilters.languages, selectedLanguages]);
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(totalProjects / pageSize)),
     [pageSize, totalProjects]
@@ -429,6 +552,7 @@ export default function App() {
       try {
         const response = await fetchProjects({
           category,
+          language: selectedLanguages,
           insight,
           min_score: minScore,
           sort: sortBy,
@@ -463,11 +587,22 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [category, insight, minScore, page, pageSize, showOnlyWatchlist, sortBy, submittedSearch, watchlistKey]);
+  }, [
+    category,
+    insight,
+    minScore,
+    page,
+    pageSize,
+    selectedLanguages,
+    showOnlyWatchlist,
+    sortBy,
+    submittedSearch,
+    watchlistKey,
+  ]);
 
   useEffect(() => {
     setPage(1);
-  }, [category, insight, minScore, pageSize, showOnlyWatchlist, sortBy, submittedSearch]);
+  }, [category, insight, minScore, pageSize, selectedLanguages, showOnlyWatchlist, sortBy, submittedSearch]);
 
   useEffect(() => {
     if (!projects.length) {
@@ -598,19 +733,38 @@ export default function App() {
       });
     }
 
+    selectedLanguages.forEach((language) => {
+      items.push({
+        key: `language-${language}`,
+        label: "Linguagem",
+        value: language,
+        onClear: () =>
+          setSelectedLanguages((current) => current.filter((item) => item !== language)),
+      });
+    });
+
     return items;
-  }, [insight, minScore, showOnlyWatchlist]);
+  }, [insight, minScore, selectedLanguages, showOnlyWatchlist]);
 
   function clearAdvancedFilters() {
     setInsight("all");
     setSortBy("score");
     setMinScore(55);
+    setSelectedLanguages([]);
     setShowOnlyWatchlist(false);
   }
 
   function handleSubmitSearch(event) {
     event.preventDefault();
     setSubmittedSearch(search.trim());
+  }
+
+  function handleToggleLanguage(language) {
+    setSelectedLanguages((current) =>
+      current.includes(language)
+        ? current.filter((item) => item !== language)
+        : [...current, language].sort((left, right) => left.localeCompare(right, "pt-BR"))
+    );
   }
 
   function handleOpenDetail(projectId) {
@@ -814,6 +968,13 @@ export default function App() {
                   </span>
                 </button>
               </div>
+
+              <LanguageFilterPanel
+                options={languageOptions}
+                selectedValues={selectedLanguages}
+                onToggleLanguage={handleToggleLanguage}
+                onClearLanguages={() => setSelectedLanguages([])}
+              />
             </div>
           </aside>
 

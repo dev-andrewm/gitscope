@@ -568,6 +568,133 @@ main {
   padding-bottom: 14px;
 }
 
+.filter-sidebar__block--language {
+  padding: 0;
+  overflow: hidden;
+}
+
+.accordion-filter {
+  display: grid;
+}
+
+.accordion-filter__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 16px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.accordion-filter__trigger:hover,
+.accordion-filter__trigger:focus-visible {
+  background: rgba(255, 255, 255, 0.03);
+  outline: none;
+}
+
+.accordion-filter__heading {
+  display: grid;
+  gap: 4px;
+}
+
+.accordion-filter__summary {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.accordion-filter__caret {
+  color: var(--muted);
+  transition: transform 180ms ease;
+}
+
+.accordion-filter__trigger.is-open .accordion-filter__caret {
+  transform: rotate(180deg);
+}
+
+.accordion-filter__panel {
+  display: grid;
+  gap: 14px;
+  padding: 0 16px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.accordion-filter__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding-top: 14px;
+}
+
+.accordion-filter__search {
+  min-width: 0;
+}
+
+.accordion-filter__clear {
+  align-self: stretch;
+}
+
+.accordion-filter__options {
+  display: grid;
+  gap: 8px;
+  max-height: 264px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.language-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.language-option:hover,
+.language-option:focus-within {
+  border-color: rgba(109, 226, 210, 0.2);
+  background: rgba(109, 226, 210, 0.06);
+}
+
+.language-option__meta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.language-option__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.language-option__count {
+  color: var(--muted);
+  font-family: var(--font-data);
+  font-size: 0.84rem;
+}
+
+.language-option__checkbox {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent-2);
+  cursor: pointer;
+}
+
 .filter-chip {
   display: inline-flex;
   align-items: center;

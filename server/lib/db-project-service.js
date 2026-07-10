@@ -248,6 +248,7 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
           categories: [],
           insights: [],
           languages: [],
+          language_counts: {},
         },
       };
     }
@@ -298,11 +299,17 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
       ),
       query(
         `
-          select array_remove(array_agg(distinct language order by language), null) as languages
+          select
+            array_remove(array_agg(language order by language), null) as languages,
+            coalesce(
+              jsonb_object_agg(language, total) filter (where language is not null),
+              '{}'::jsonb
+            ) as language_counts
           from (
-            select r.language
+            select r.language, count(*)::int as total
             ${baseFromClause()}
             ${languageScope.whereClause}
+            group by r.language
           ) enriched
         `,
         languageScope.values
@@ -319,6 +326,7 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
       categories: categoriesResult.rows[0]?.categories || [],
       insights: insightsResult.rows[0]?.insights || [],
       languages: languagesResult.rows[0]?.languages || [],
+      language_counts: languagesResult.rows[0]?.language_counts || {},
     },
   };
 }
