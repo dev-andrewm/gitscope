@@ -798,11 +798,19 @@ export default function App() {
                   </p>
                 </div>
                 <button
-                  className={`toggle-pill ${showOnlyWatchlist ? "is-active" : ""}`}
+                  className={`toggle-switch ${showOnlyWatchlist ? "is-active" : ""}`}
                   type="button"
+                  role="switch"
+                  aria-checked={showOnlyWatchlist}
+                  aria-label="Alternar filtro de watchlist"
                   onClick={() => setShowOnlyWatchlist((current) => !current)}
                 >
-                  {showOnlyWatchlist ? "Ativo" : "Desativado"}
+                  <span className="toggle-switch__track" aria-hidden="true">
+                    <span className="toggle-switch__thumb"></span>
+                  </span>
+                  <span className="toggle-switch__label">
+                    {showOnlyWatchlist ? "Ativo" : "Desativado"}
+                  </span>
                 </button>
               </div>
             </div>
