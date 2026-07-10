@@ -828,7 +828,7 @@ export default function App() {
               </span>
             </div>
 
-            <div className="pagination-bar pagination">
+            <div className="pagination-bar pagination pagination-bar--top">
               <label className="pagination-size">
                 <span>Por pagina</span>
                 <select
@@ -883,6 +883,42 @@ export default function App() {
                   ou limpar a busca.
                 </div>
               )}
+            </div>
+
+            <div className="pagination-bar pagination pagination-bar--bottom">
+              <label className="pagination-size">
+                <span>Por pagina</span>
+                <select
+                  value={pageSize}
+                  onChange={(event) => setPageSize(Number(event.target.value))}
+                  disabled={isLoadingList}
+                >
+                  {pageSizeOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="ghost-button button button--ghost"
+                type="button"
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={page === 1 || isLoadingList}
+              >
+                Anterior
+              </button>
+              <span className="pagination-status">
+                Pagina {page} de {totalPages}
+              </span>
+              <button
+                className="ghost-button button button--ghost"
+                type="button"
+                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                disabled={page === totalPages || isLoadingList}
+              >
+                Proxima
+              </button>
             </div>
 
           </section>
