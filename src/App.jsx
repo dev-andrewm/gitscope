@@ -828,27 +828,6 @@ export default function App() {
               </span>
             </div>
 
-            <div className="radar-list project-list">
-              {isLoadingList ? (
-                <div className="empty-state">Carregando radar...</div>
-              ) : projects.length ? (
-                projects.map((project) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    active={project.id === selectedId}
-                    saved={watchlist.has(project.id)}
-                    onSelect={handleOpenDetail}
-                  />
-                ))
-              ) : (
-                <div className="empty-state">
-                  Nenhum projeto bateu com os filtros atuais. Tente reduzir o score minimo
-                  ou limpar a busca.
-                </div>
-              )}
-            </div>
-
             <div className="pagination-bar pagination">
               <label className="pagination-size">
                 <span>Por pagina</span>
@@ -884,6 +863,28 @@ export default function App() {
                 Proxima
               </button>
             </div>
+
+            <div className="radar-list project-list">
+              {isLoadingList ? (
+                <div className="empty-state">Carregando radar...</div>
+              ) : projects.length ? (
+                projects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    active={project.id === selectedId}
+                    saved={watchlist.has(project.id)}
+                    onSelect={handleOpenDetail}
+                  />
+                ))
+              ) : (
+                <div className="empty-state">
+                  Nenhum projeto bateu com os filtros atuais. Tente reduzir o score minimo
+                  ou limpar a busca.
+                </div>
+              )}
+            </div>
+
           </section>
         </section>
 
