@@ -1,0 +1,383 @@
+# Backlog de Execução
+
+Este arquivo acompanha o plano de execução do GitScope por blocos.
+Conforme cada bloco for concluído, o status e os entregáveis devem ser atualizados aqui.
+
+## Legenda de Status
+
+- `Pending`
+- `In Progress`
+- `Done`
+
+## Bloco 1: Fundação do Backend
+
+Status: `Done`
+
+Objetivo:
+
+- separar responsabilidades antes de adicionar testes e novas garantias
+
+Tarefas:
+
+1. Criar a estrutura alvo de backend.
+2. Introduzir `RepositoryAdapter`.
+3. Refatorar rotas do Express.
+4. Isolar a lógica central de sync.
+
+Entregáveis:
+
+- `services/`
+- `repositories/`
+- `adapters/`
+- definição clara de fronteira entre rota, serviço e persistência
+- `server/index.js` com responsabilidade apenas HTTP
+- lógica de listagem, detalhe e watchlist movida para service layer
+- `sync-github.js` mais fino
+- núcleo de sync extraído para módulo reutilizável
+
+Critério de saída:
+
+- backend sem regra de negócio espalhada em rota
+
+Conclusão:
+
+- `services/`, `repositories/` e `adapters/` foram criados
+- a API agora chama serviços em vez de decidir diretamente entre banco e amostra
+- a escolha da origem de dados foi centralizada em adapters
+- a lógica principal do sync foi extraída para `scripts/lib/github-sync-service.js`
+
+## Bloco 2: Integridade de Dados
+
+Status: `Done`
+
+Objetivo:
+
+- garantir que ingestão e persistência sejam confiáveis
+
+Tarefas:
+
+5. Formalizar os mappers `GitHub -> domínio -> banco`.
+6. Adicionar validação com `Zod`.
+7. Revisar idempotência do sync.
+
+Entregáveis:
+
+- funções explícitas de transformação
+- separação entre payload externo e schema interno
+- schemas para payloads do GitHub
+- validação de arquivos JSON locais
+- persistência com `ON CONFLICT ... DO UPDATE`
+
+Critério de saída:
+
+- ingestão previsível e segura
+
+Conclusão:
+
+- mappers explícitos de GitHub para análise e persistência foram criados em `scripts/lib/github-mappers.js`
+- validação com `Zod` foi adicionada para respostas da API do GitHub e para o store JSON local da watchlist
+- `github-client` agora valida payloads antes de retorná-los ao restante do sistema
+- a escrita de `repository_classifications` e `repository_scores` foi tornada idempotente por versão
+- o sync e o seed agora garantem constraints de escrita antes de persistir dados
+
+## Bloco 3: Infra de Testes
+
+Status: `Done`
+
+Objetivo:
+
+- criar a rede de segurança mínima antes de evoluir o produto
+
+Tarefas:
+
+8. Configurar `Vitest`.
+9. Criar `src/mocks/`.
+10. Criar o primeiro teste unitário do mapper.
+11. Criar testes unitários dos validadores `Zod`.
+12. Adicionar `MSW`.
+
+Entregáveis:
+
+- `vitest.config.js`
+- estrutura inicial de testes
+- payloads JSON reais da API do GitHub
+- cobertura do mapeamento principal `GitHub -> schema interno`
+- interceptação de chamadas HTTP
+
+Critério de saída:
+
+- primeira camada de testes rápida e determinística
+
+Conclusão:
+
+- `Vitest` foi configurado como base de testes do projeto
+- o diretório `src/mocks/github/` foi criado com payload realista de repositório GitHub
+- o primeiro teste unitário do mapper foi implementado
+- testes unitários dos schemas/validadores com `Zod` foram implementados
+- `MSW` foi instalado e preparado como dependência da infraestrutura de testes para os próximos blocos
+
+## Bloco 4: Sync e Persistência sob Teste
+
+Status: `Done`
+
+Objetivo:
+
+- validar o coração operacional do projeto
+
+Tarefas:
+
+13. Teste de integração de idempotência do sync.
+14. Testes de watchlist.
+15. Modo `dry run`.
+16. Banco efêmero para testes.
+
+Entregáveis:
+
+- execução dupla com mesmo payload e confirmação de registro único
+- persistência correta da watchlist
+- execução do sync sem persistência real
+- estratégia com `pg-mem` ou banco temporário
+
+Critério de saída:
+
+- fluxo crítico coberto ponta a ponta no backend
+
+Conclusão:
+
+- o sync agora possui teste de integração cobrindo execução dupla com o mesmo payload mockado e validando idempotência
+- a watchlist possui teste de integração cobrindo adicionar, listar e remover com persistência no banco
+- foi adicionado modo `dry run` ao sync para executar a coleta sem gravar no banco
+- a suíte passou a usar `pg-mem` como banco efêmero de teste
+- a data de snapshot foi tornada determinística no fluxo de persistência para garantir consistência entre execuções e testes
+
+## Bloco 5: Resiliência e Observabilidade
+
+Status: `Done`
+
+Objetivo:
+
+- preparar o sistema para operar sem quebrar quando dependências externas falharem
+
+Tarefas:
+
+17. Implementar política de rate limit.
+18. Adicionar logging estruturado.
+19. Implementar graceful degradation.
+
+Entregáveis:
+
+- leitura de `X-RateLimit-Remaining`
+- `exponential backoff`
+- logger consistente
+- fallback para dados existentes no banco
+- sinalização de dado stale
+
+Critério de saída:
+
+- sistema degradando com segurança
+
+Conclusão:
+
+- o cliente GitHub agora lê `X-RateLimit-Remaining`, respeita a janela conhecida de rate limit e aplica retry com exponential backoff para `403`, `429` e erros transitórios
+- o projeto ganhou logging estruturado em JSON para API, cliente GitHub e sync
+- o sync deixou de abortar no primeiro erro externo e passou a registrar jobs em `collection_jobs` com status `completed`, `degraded` ou `failed`
+- a API agora expõe metadata de freshness para projetos e stats, permitindo sinalizar quando o radar está servindo dados stale do banco
+- o frontend passou a mostrar aviso visual de modo degradado em vez de depender de erro bruto
+
+## Bloco 6: Operação e Escala
+
+Status: `Done`
+
+Objetivo:
+
+- tirar a sincronização do caminho da UI e preparar crescimento
+
+Tarefas:
+
+20. Planejar e estruturar worker de background.
+21. Definir interface de cache.
+22. Preparar metadata de freshness.
+
+Entregáveis:
+
+- sync desacoplado da API
+- estratégia `Cache > Banco > API`
+- informação de atualização disponível para backend/UI
+
+Critério de saída:
+
+- arquitetura pronta para produção progressiva
+
+Conclusão:
+
+- a sincronização ganhou um worker dedicado em `scripts/sync-worker.js`, separado do processo HTTP e pronto para rodar em background
+- foi criada a infraestrutura de worker em `scripts/lib/github-sync-worker.js`, com execução periódica, modo `--once` e proteção contra ciclos sobrepostos
+- a leitura da API agora passa por um decorator de cache em memória, preparando a estratégia `Cache > Repositório`
+- o adapter de projetos passou a centralizar essa política de cache sem espalhar lógica pelos serviços
+- a metadata de freshness continuou exposta para backend e UI, enquanto a resposta também passou a carregar metadata de entrega do cache
+
+## Bloco 7: Qualidade Transversal
+
+Status: `Done`
+
+Objetivo:
+
+- manter consistência de manutenção no frontend e no código compartilhado
+
+Tarefas:
+
+23. Aplicar `JSDoc` rigoroso nos objetos compartilhados e payloads críticos.
+24. Definir padrão `BEM` para o CSS existente.
+25. Planejar a migração do fluxo de watchlist para `useActionState`.
+26. Reservar `Playwright` apenas para o fluxo crítico E2E final.
+
+Entregáveis:
+
+- base mais sustentável no frontend e no shared
+- convenção clara para CSS
+- direção definida para evolução do fluxo de watchlist
+
+Critério de saída:
+
+- base mais sustentável sem mexer cedo demais no que ainda está mudando
+
+Conclusão:
+
+- contratos compartilhados e payloads críticos receberam JSDoc mais rigoroso em `shared/`, `src/lib/api.js` e `server/lib/project-service.js`
+- o `App.jsx` passou a emitir classes BEM-first, enquanto `styles.css` documenta a migração mantendo aliases legados para evitar regressão visual
+- o fluxo de watchlist foi migrado do request manual para `useActionState` em `src/hooks/useWatchlistAction.js`, com estado de pending e erro mais previsível
+- o escopo de Playwright ficou explicitamente reservado para o fluxo E2E crítico final: pesquisa de projeto, watchlist e verificação de persistência
+
+## Bloco 8: Decomposição do Frontend
+
+Status: `Done`
+
+Objetivo:
+
+- quebrar o `App.jsx` em fronteiras técnicas claras antes de mover comportamento
+
+Tarefas:
+
+27. Mapear as responsabilidades atuais do `App.jsx`.
+28. Definir a árvore alvo de componentes, hooks e utilitários.
+29. Extrair constantes e helpers puros para módulos dedicados.
+30. Registrar a nova organização de arquivos do frontend.
+
+Entregáveis:
+
+- plano de decomposição do `App.jsx`
+- `constants/` ou módulo equivalente para regras estáticas de UI
+- `utils/` ou módulo equivalente para formatadores puros
+- estrutura alvo documentada para `components/` e `hooks/`
+
+Critério de saída:
+
+- responsabilidades do `App.jsx` separadas conceitualmente antes da extração física
+
+Conclusão:
+
+- constantes estáticas do dashboard foram extraídas de `src/App.jsx` para `src/constants/dashboard.js`
+- helper puro de formatação foi extraído para `src/utils/formatters.js`
+- a estrutura alvo da refatoração de frontend foi registrada em `FRONTEND_ARCHITECTURE.md`
+- `App.jsx` deixou de concentrar valores estáticos e utilitários puros, ficando preparado para os blocos seguintes
+
+## Bloco 9: Extração de Componentes de Apresentação
+
+Status: `Pending`
+
+Objetivo:
+
+- reduzir o tamanho do `App.jsx` movendo JSX e interação local para componentes focados
+
+Tarefas:
+
+31. Extrair componentes de filtro.
+32. Extrair componentes de card/lista de projeto.
+33. Extrair componentes de detalhe/modal.
+34. Extrair componentes de layout repetitivo, busca e paginação.
+
+Entregáveis:
+
+- `components/filters/CategoryFilterMenu.jsx`
+- `components/filters/LanguageFilterPanel.jsx`
+- `components/projects/ProjectCard.jsx`
+- `components/projects/DetailPanel.jsx`
+- `components/layout/SearchBar.jsx`
+- `components/layout/PaginationBar.jsx`
+- `components/layout/FilterSidebar.jsx`
+
+Critério de saída:
+
+- `App.jsx` deixa de carregar blocos extensos de JSX e passa a orquestrar composição
+
+## Bloco 10: Extração da Orquestração de Estado
+
+Status: `Pending`
+
+Objetivo:
+
+- tirar do `App.jsx` a maior parte da coordenação de estado assíncrono e filtros
+
+Tarefas:
+
+35. Extrair a lógica de listagem e paginação para hook dedicado.
+36. Extrair a lógica de detalhe/modal para hook dedicado.
+37. Extrair a lógica de filtros ativos e catálogos derivados.
+38. Padronizar handlers e transforms de resposta da API.
+
+Entregáveis:
+
+- `hooks/useProjectsDashboard.js`
+- `hooks/useProjectFilters.js`
+- `hooks/useProjectDetail.js`
+- menos efeitos e menos `useState` concentrados em `App.jsx`
+
+Critério de saída:
+
+- `App.jsx` atua como container fino, sem concentrar fetch, sincronização e derivação de UI
+
+## Bloco 11: Estabilização e Regressão Segura
+
+Status: `Pending`
+
+Objetivo:
+
+- garantir que a refatoração não altere comportamento funcional do produto
+
+Tarefas:
+
+39. Revisar contratos entre componentes e hooks.
+40. Adicionar ou ajustar testes cobrindo filtros, detalhe, paginação e watchlist.
+41. Validar build e fluxo principal após cada extração relevante.
+42. Revisar nomes, imports e fronteiras para evitar novo acoplamento.
+
+Entregáveis:
+
+- cobertura atualizada para os fluxos afetados pela refatoração
+- `App.jsx` substancialmente reduzido
+- frontend com fronteiras mais previsíveis para evolução futura
+
+Critério de saída:
+
+- refatoração concluída sem regressão de comportamento e com legibilidade superior
+
+## Ordem Recomendada
+
+1. Bloco 1
+2. Bloco 2
+3. Bloco 3
+4. Bloco 4
+5. Bloco 5
+6. Bloco 6
+7. Bloco 7
+8. Bloco 8
+9. Bloco 9
+10. Bloco 10
+11. Bloco 11
+
+## Lote Inicial Recomendado
+
+- Bloco 1 inteiro
+- Bloco 2 inteiro
+- Bloco 3 até o primeiro teste do mapper
+- Depois Bloco 4 começando por idempotência do sync e watchlist
