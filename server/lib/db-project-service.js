@@ -133,6 +133,39 @@ function buildSortClause(sort) {
   }
 }
 
+export function normalizeLanguageCounts(rawCounts = {}) {
+  if (!rawCounts) {
+    return {};
+  }
+
+  if (typeof rawCounts === "string") {
+    try {
+      return normalizeLanguageCounts(JSON.parse(rawCounts));
+    } catch {
+      return {};
+    }
+  }
+
+  const entries =
+    rawCounts instanceof Map
+      ? [...rawCounts.entries()]
+      : Array.isArray(rawCounts)
+        ? rawCounts
+        : Object.entries(rawCounts);
+
+  return entries.reduce((counts, [language, count]) => {
+    const normalizedLanguage = String(language || "").trim();
+    const normalizedCount = Number(count);
+
+    if (!normalizedLanguage || !Number.isFinite(normalizedCount)) {
+      return counts;
+    }
+
+    counts[normalizedLanguage] = normalizedCount;
+    return counts;
+  }, {});
+}
+
 function baseFromClause() {
   return `
     from repositories r
@@ -316,6 +349,8 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
       ),
       getFreshnessSummary(),
     ]);
+  const languageCounts = normalizeLanguageCounts(languagesResult.rows[0]?.language_counts);
+
   return {
     items: itemsResult.rows.map((row) => mapRowToProject(row, watchlist)),
     page,
@@ -325,8 +360,13 @@ export async function listProjects(filters = {}, watchlist = new Set()) {
     available_filters: {
       categories: categoriesResult.rows[0]?.categories || [],
       insights: insightsResult.rows[0]?.insights || [],
-      languages: languagesResult.rows[0]?.languages || [],
-      language_counts: languagesResult.rows[0]?.language_counts || {},
+      languages: [
+        ...new Set([
+          ...(languagesResult.rows[0]?.languages || []),
+          ...Object.keys(languageCounts),
+        ]),
+      ].sort((left, right) => left.localeCompare(right, "pt-BR")),
+      language_counts: languageCounts,
     },
   };
 }

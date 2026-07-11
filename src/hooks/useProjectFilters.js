@@ -11,6 +11,74 @@ function sortByPortuguese(left, right) {
   return left.localeCompare(right, "pt-BR");
 }
 
+export function normalizeLanguageCounts(rawCounts = {}) {
+  if (!rawCounts) {
+    return {};
+  }
+
+  if (typeof rawCounts === "string") {
+    try {
+      return normalizeLanguageCounts(JSON.parse(rawCounts));
+    } catch {
+      return {};
+    }
+  }
+
+  const entries =
+    rawCounts instanceof Map
+      ? [...rawCounts.entries()]
+      : Array.isArray(rawCounts)
+        ? rawCounts
+        : Object.entries(rawCounts);
+
+  return entries.reduce((counts, [language, count]) => {
+    const normalizedLanguage = String(language || "").trim();
+    const normalizedCount = Number(count);
+
+    if (!normalizedLanguage || !Number.isFinite(normalizedCount)) {
+      return counts;
+    }
+
+    counts[normalizedLanguage] = normalizedCount;
+    return counts;
+  }, {});
+}
+
+export function buildLanguageOptions({
+  availableFilters = INITIAL_AVAILABLE_FILTERS,
+  languageCatalog = [],
+  languageCountCatalog = {},
+  selectedLanguages = [],
+} = {}) {
+  const currentCounts = normalizeLanguageCounts(availableFilters.language_counts);
+  const savedCounts = normalizeLanguageCounts(languageCountCatalog);
+  const mergedCounts = { ...savedCounts, ...currentCounts };
+  const mergedOptions = new Map();
+  const languageNames = [
+    ...(availableFilters.languages || []),
+    ...languageCatalog,
+    ...Object.keys(mergedCounts),
+    ...selectedLanguages,
+  ];
+
+  languageNames.forEach((language) => {
+    const normalizedLanguage = String(language || "").trim();
+
+    if (!normalizedLanguage || mergedOptions.has(normalizedLanguage)) {
+      return;
+    }
+
+    mergedOptions.set(normalizedLanguage, {
+      value: normalizedLanguage,
+      count: mergedCounts[normalizedLanguage] || 0,
+    });
+  });
+
+  return [...mergedOptions.values()].sort((left, right) =>
+    sortByPortuguese(left.value, right.value)
+  );
+}
+
 /**
  * @param {{
  *   initialSearch?: string,
@@ -64,37 +132,16 @@ export function useProjectFilters(options = {}) {
     [availableFilters.insights]
   );
 
-  const languageOptions = useMemo(() => {
-    const counts = availableFilters.language_counts || {};
-    const mergedCounts = { ...languageCountCatalog, ...counts };
-    const mergedOptions = new Map();
-
-    languageCatalog.forEach((language) => {
-      if (!language) {
-        return;
-      }
-
-      mergedOptions.set(language, {
-        value: language,
-        count: mergedCounts[language] || 0,
-      });
-    });
-
-    selectedLanguages.forEach((language) => {
-      if (!language || mergedOptions.has(language)) {
-        return;
-      }
-
-      mergedOptions.set(language, {
-        value: language,
-        count: mergedCounts[language] || 0,
-      });
-    });
-
-    return [...mergedOptions.values()].sort((left, right) =>
-      sortByPortuguese(left.value, right.value)
-    );
-  }, [availableFilters.language_counts, languageCatalog, languageCountCatalog, selectedLanguages]);
+  const languageOptions = useMemo(
+    () =>
+      buildLanguageOptions({
+        availableFilters,
+        languageCatalog,
+        languageCountCatalog,
+        selectedLanguages,
+      }),
+    [availableFilters, languageCatalog, languageCountCatalog, selectedLanguages]
+  );
 
   const activeSidebarFilters = useMemo(() => {
     const items = [];
@@ -199,12 +246,24 @@ export function useProjectFilters(options = {}) {
   }, []);
 
   const applyAvailableFilters = useCallback((nextAvailableFilters) => {
-    const normalizedAvailableFilters = nextAvailableFilters || INITIAL_AVAILABLE_FILTERS;
+    const normalizedCounts = normalizeLanguageCounts(nextAvailableFilters?.language_counts);
+    const normalizedLanguages = [
+      ...new Set([
+        ...(nextAvailableFilters?.languages || []),
+        ...Object.keys(normalizedCounts),
+      ]),
+    ].sort(sortByPortuguese);
+    const normalizedAvailableFilters = {
+      ...INITIAL_AVAILABLE_FILTERS,
+      ...(nextAvailableFilters || {}),
+      languages: normalizedLanguages,
+      language_counts: normalizedCounts,
+    };
 
     setAvailableFilters(normalizedAvailableFilters);
     setLanguageCountCatalog((current) => ({
-      ...current,
-      ...(normalizedAvailableFilters.language_counts || {}),
+      ...normalizeLanguageCounts(current),
+      ...normalizedCounts,
     }));
     setLanguageCatalog((current) =>
       [
