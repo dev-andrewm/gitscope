@@ -388,6 +388,165 @@ Conclusão:
 - testes do service passaram a cobrir paginação, limites, filtro de watchlist, detalhe salvo e estabilidade das opções de insight
 - validações executadas: `npm test -- --run` e `npm run build`
 
+## Bloco 12: Base de Autenticação e Banco
+
+Status: `Done`
+
+Objetivo:
+
+- criar a fundação segura para login obrigatório por código enviado ao email
+
+Tarefas:
+
+43. Expandir `users` com metadata de verificação e login.
+44. Criar estrutura de códigos de login com hash, expiração e tentativas.
+45. Criar estrutura de sessões com token hasheado e expiração.
+46. Preparar migration incremental segura para banco existente.
+47. Atualizar o migrator para diferenciar banco novo de banco já criado.
+
+Entregáveis:
+
+- `auth_login_codes`
+- `auth_sessions`
+- `schema_migrations`
+- migration idempotente para autenticação
+- `db/schema.sql` atualizado para bancos novos
+
+Critério de saída:
+
+- banco novo e banco existente ficam prontos para OTP e sessão sem recriar dados
+
+Conclusão:
+
+- `users` passou a ter `email_verified_at`, `last_login_at` e `updated_at`
+- `auth_login_codes` foi criada para armazenar códigos hasheados, expiração, consumo e tentativas
+- `auth_sessions` foi criada para sessões por usuário com token hasheado, expiração e revogação futura
+- `scripts/migrate.js` passou a aplicar `schema.sql` apenas em banco vazio e migrations pendentes em banco existente
+- a migration `001_auth_required.sql` foi aplicada e validada no Postgres local
+- validações executadas: `npm test -- --run` e `npm run db:migrate` duas vezes para confirmar idempotência
+
+## Bloco 13: Backend de OTP, Sessão e Email
+
+Status: `Pending`
+
+Objetivo:
+
+- implementar o fluxo `email -> código -> sessão`
+
+Tarefas:
+
+48. Criar `auth-service`.
+49. Criar `auth-repository`.
+50. Criar helpers de cookie e sessão.
+51. Criar provider inicial de envio de email em modo dev.
+52. Criar endpoints `/api/auth/request-code`, `/api/auth/verify-code`, `/api/auth/session` e `/api/auth/logout`.
+
+Entregáveis:
+
+- login funcional no backend, ainda sem bloquear todo o dashboard
+
+Critério de saída:
+
+- backend consegue gerar código, validar código e criar sessão segura
+
+## Bloco 14: Login Obrigatório em Toda a API
+
+Status: `Pending`
+
+Objetivo:
+
+- remover acesso anônimo ao produto
+
+Tarefas:
+
+53. Criar middleware `requireAuth`.
+54. Manter público apenas `/api/health` e `/api/auth/*`.
+55. Proteger projetos, stats e watchlist.
+56. Remover `DEFAULT_USER` do fluxo de produto.
+57. Passar `request.user.email` para services de projetos e watchlist.
+
+Entregáveis:
+
+- nenhuma rota de produto funciona sem sessão autenticada
+
+Critério de saída:
+
+- API retorna `401` para qualquer rota de produto sem cookie válido
+
+## Bloco 15: Segurança, Rate Limit e Proteção da Chave GitHub
+
+Status: `Pending`
+
+Objetivo:
+
+- reduzir abuso e proteger limites externos antes de publicar
+
+Tarefas:
+
+58. Adicionar rate limit de envio e verificação de código.
+59. Adicionar rate limit de rotas autenticadas e mutações de watchlist.
+60. Validar `Origin` e preparar CSRF para mutações.
+61. Limitar busca, paginação e filtros excessivos.
+62. Garantir que `GITHUB_TOKEN` não apareça em frontend nem logs.
+
+Entregáveis:
+
+- camada mínima de proteção para MVP público
+
+Critério de saída:
+
+- abuso simples de login, busca e mutações é bloqueado por limites claros
+
+## Bloco 16: Frontend Auth-First
+
+Status: `Pending`
+
+Objetivo:
+
+- tornar login a primeira tela do site
+
+Tarefas:
+
+63. Criar `AuthGate`.
+64. Separar `DashboardApp` de `App`.
+65. Criar `useAuthSession`.
+66. Criar tela `VegaLoginScreen` com email e código.
+67. Adicionar logout no topo do dashboard.
+68. Impedir hooks do dashboard de buscarem dados antes da autenticação.
+
+Entregáveis:
+
+- usuário só vê o GitScope após confirmar o código
+
+Critério de saída:
+
+- antes da autenticação não há cards, filtros, stats nem requests do dashboard
+
+## Bloco 17: Testes, Validação e Fechamento do Login Obrigatório
+
+Status: `Pending`
+
+Objetivo:
+
+- garantir que autenticação obrigatória não quebre o produto
+
+Tarefas:
+
+69. Testar OTP válido, inválido, expirado e consumido.
+70. Testar sessão válida, expirada e logout.
+71. Testar rotas protegidas retornando `401` sem cookie.
+72. Testar watchlist isolada por email.
+73. Testar client API com cookies e tratamento de `401`.
+74. Validar visualmente desktop/mobile.
+
+Entregáveis:
+
+- fluxo completo protegido, testado e validado
+
+Critério de saída:
+
+- `npm test -- --run`, `npm run build` e validação manual do login passam
+
 ## Ordem Recomendada
 
 1. Bloco 1
@@ -401,6 +560,12 @@ Conclusão:
 9. Bloco 9
 10. Bloco 10
 11. Bloco 11
+12. Bloco 12
+13. Bloco 13
+14. Bloco 14
+15. Bloco 15
+16. Bloco 16
+17. Bloco 17
 
 ## Lote Inicial Recomendado
 
