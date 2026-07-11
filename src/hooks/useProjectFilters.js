@@ -13,7 +13,6 @@ function sortByPortuguese(left, right) {
 
 /**
  * @param {{
- *   totalProjects?: number,
  *   initialSearch?: string,
  *   initialSubmittedSearch?: string,
  *   initialCategory?: string,
@@ -27,10 +26,8 @@ function sortByPortuguese(left, right) {
  * }} options
  */
 export function useProjectFilters(options = {}) {
-  const normalizedOptions =
-    typeof options === "number" ? { totalProjects: options } : options || {};
+  const normalizedOptions = options || {};
   const {
-    totalProjects = 0,
     initialSearch = "",
     initialSubmittedSearch = "",
     initialCategory = "all",
@@ -98,11 +95,6 @@ export function useProjectFilters(options = {}) {
       sortByPortuguese(left.value, right.value)
     );
   }, [availableFilters.language_counts, languageCatalog, languageCountCatalog, selectedLanguages]);
-
-  const totalPages = useMemo(
-    () => Math.max(1, Math.ceil(totalProjects / pageSize)),
-    [pageSize, totalProjects]
-  );
 
   const activeSidebarFilters = useMemo(() => {
     const items = [];
@@ -245,16 +237,9 @@ export function useProjectFilters(options = {}) {
     setPageSize,
     showOnlyWatchlist,
     setShowOnlyWatchlist,
-    availableFilters,
-    setAvailableFilters,
-    languageCatalog,
-    setLanguageCatalog,
-    languageCountCatalog,
-    setLanguageCountCatalog,
     categories,
     insights,
     languageOptions,
-    totalPages,
     activeSidebarFilters,
     clearAdvancedFilters,
     handleSubmitSearch,

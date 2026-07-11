@@ -17,14 +17,9 @@ export function useProjectDetail({ projects, onFreshness, onError }) {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   useEffect(() => {
-    if (!projects.length) {
+    if (selectedId && !projects.some((project) => project.id === selectedId)) {
       setSelectedId(null);
-      setIsDetailOpen(false);
-      return;
-    }
-
-    if (!projects.some((project) => project.id === selectedId)) {
-      setSelectedId(projects[0].id);
+      setDetailProject(null);
       setIsDetailOpen(false);
     }
   }, [projects, selectedId]);
@@ -34,6 +29,11 @@ export function useProjectDetail({ projects, onFreshness, onError }) {
 
     if (!selectedId) {
       setDetailProject(null);
+      return undefined;
+    }
+
+    if (!isDetailOpen) {
+      setIsLoadingDetail(false);
       return undefined;
     }
 
@@ -63,7 +63,7 @@ export function useProjectDetail({ projects, onFreshness, onError }) {
     return () => {
       cancelled = true;
     };
-  }, [handleError, handleFreshness, selectedId]);
+  }, [handleError, handleFreshness, isDetailOpen, selectedId]);
 
   useEffect(() => {
     if (!isDetailOpen) {
@@ -102,6 +102,5 @@ export function useProjectDetail({ projects, onFreshness, onError }) {
     isDetailOpen,
     openDetail,
     closeDetail,
-    setDetailProject,
   };
 }

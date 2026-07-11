@@ -356,7 +356,7 @@ Conclusão:
 
 ## Bloco 11: Estabilização e Regressão Segura
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -378,6 +378,15 @@ Entregáveis:
 Critério de saída:
 
 - refatoração concluída sem regressão de comportamento e com legibilidade superior
+
+Conclusão:
+
+- contratos entre hooks e componentes foram revisados após a extração do `App.jsx`
+- `useProjectFilters` deixou de expor estado interno e paginação derivada sem o total real da API
+- `useProjectDetail` deixou de buscar detalhes automaticamente quando o modal está fechado
+- testes do client de API passaram a cobrir filtros, paginação serializada, endpoints de detalhe/stats/watchlist e erros
+- testes do service passaram a cobrir paginação, limites, filtro de watchlist, detalhe salvo e estabilidade das opções de insight
+- validações executadas: `npm test -- --run` e `npm run build`
 
 ## Ordem Recomendada
 
