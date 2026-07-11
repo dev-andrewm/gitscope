@@ -1,379 +1,58 @@
-import { startTransition, useEffect, useMemo, useState } from "react";
-import {
-  fetchProject,
-  fetchProjects,
-  fetchStats,
-  fetchWatchlist,
-} from "./lib/api";
+import { useMemo } from "react";
 import { FilterSidebar } from "./components/layout/FilterSidebar.jsx";
 import { SearchBar } from "./components/layout/SearchBar.jsx";
 import { DetailPanel } from "./components/projects/DetailPanel.jsx";
 import { ProjectsBoard } from "./components/projects/ProjectsBoard.jsx";
 import { StatCard } from "./components/stats/StatCard.jsx";
 import { insightRules, pageSizeOptions } from "./constants/dashboard.js";
-import { useWatchlistAction } from "./hooks/useWatchlistAction.js";
+import { useProjectDetail } from "./hooks/useProjectDetail.js";
+import { useProjectFilters } from "./hooks/useProjectFilters.js";
+import { useProjectsDashboard } from "./hooks/useProjectsDashboard.js";
 
 export default function App() {
-  const [search, setSearch] = useState("");
-  const [submittedSearch, setSubmittedSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [selectedLanguages, setSelectedLanguages] = useState([]);
-  const [insight, setInsight] = useState("all");
-  const [sortBy, setSortBy] = useState("score");
-  const [minScore, setMinScore] = useState(55);
-  const [projects, setProjects] = useState([]);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [totalProjects, setTotalProjects] = useState(0);
-  const [stats, setStats] = useState(null);
-  const [freshness, setFreshness] = useState(null);
-  const [detailProject, setDetailProject] = useState(null);
-  const [watchlist, setWatchlist] = useState(new Set());
-  const [languageCatalog, setLanguageCatalog] = useState([]);
-  const [availableFilters, setAvailableFilters] = useState({
-    categories: [],
-    insights: [],
-    languages: [],
-    language_counts: {},
+  const filters = useProjectFilters();
+  const dashboard = useProjectsDashboard({
+    queryParams: filters.queryParams,
+    applyAvailableFilters: filters.applyAvailableFilters,
   });
-  const [isLoadingList, setIsLoadingList] = useState(true);
-  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
-  const [error, setError] = useState("");
-  const [selectedId, setSelectedId] = useState(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [showOnlyWatchlist, setShowOnlyWatchlist] = useState(false);
-  const watchlistKey = useMemo(() => [...watchlist].sort().join("|"), [watchlist]);
-  const watchlistAction = useWatchlistAction({
-    onSuccess(result) {
-      startTransition(() => {
-        const nextWatchlist = new Set(result.projectIds);
-        setWatchlist(nextWatchlist);
-        setStats((current) =>
-          current ? { ...current, watchlist_total: nextWatchlist.size } : current
-        );
-        setProjects((current) =>
-          current.map((project) => ({
-            ...project,
-            saved: nextWatchlist.has(project.id),
-          }))
-        );
-        setDetailProject((current) =>
-          current ? { ...current, saved: nextWatchlist.has(current.id) } : current
-        );
-      });
-    },
-    onError(message) {
-      setError(message);
-    },
+  const detail = useProjectDetail({
+    projects: dashboard.projects,
+    onFreshness: dashboard.setFreshness,
+    onError: dashboard.setError,
   });
-
-  const categories = useMemo(
-    () => ["all", ...availableFilters.categories],
-    [availableFilters.categories]
-  );
-  const insights = useMemo(
-    () => ["all", ...availableFilters.insights],
-    [availableFilters.insights]
-  );
-  const languageOptions = useMemo(() => {
-    const counts = availableFilters.language_counts || {};
-    const mergedOptions = new Map();
-
-    languageCatalog.forEach((language) => {
-      if (!language) {
-        return;
-      }
-
-      mergedOptions.set(language, {
-        value: language,
-        count: counts[language] || 0,
-      });
-    });
-
-    selectedLanguages.forEach((language) => {
-      if (!language || mergedOptions.has(language)) {
-        return;
-      }
-
-      mergedOptions.set(language, {
-        value: language,
-        count: counts[language] || 0,
-      });
-    });
-
-    return [...mergedOptions.values()].sort((left, right) =>
-      left.value.localeCompare(right.value, "pt-BR")
-    );
-  }, [availableFilters.language_counts, languageCatalog, selectedLanguages]);
   const totalPages = useMemo(
-    () => Math.max(1, Math.ceil(totalProjects / pageSize)),
-    [pageSize, totalProjects]
+    () => Math.max(1, Math.ceil(dashboard.totalProjects / filters.pageSize)),
+    [dashboard.totalProjects, filters.pageSize]
   );
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadInitialState() {
-      try {
-        const [statsResponse, watchlistResponse] = await Promise.all([
-          fetchStats(),
-          fetchWatchlist(),
-        ]);
-
-        if (cancelled) {
-          return;
-        }
-
-        setStats(statsResponse);
-        setFreshness(statsResponse.freshness || null);
-        setWatchlist(new Set(watchlistResponse.project_ids));
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(requestError.message);
-        }
-      }
-    }
-
-    loadInitialState();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    setIsLoadingList(true);
-    setError("");
-
-    async function loadProjects() {
-      try {
-        const response = await fetchProjects({
-          category,
-          language: selectedLanguages,
-          insight,
-          min_score: minScore,
-          sort: sortBy,
-          search: submittedSearch,
-          watchlist_only: showOnlyWatchlist,
-          page,
-          page_size: pageSize,
-        });
-
-        if (cancelled) {
-          return;
-        }
-
-        setProjects(response.items);
-        setTotalProjects(response.total);
-        setAvailableFilters(response.available_filters);
-        setLanguageCatalog((current) =>
-          [...new Set([...current, ...(response.available_filters.languages || [])])].sort((left, right) =>
-            left.localeCompare(right, "pt-BR")
-          )
-        );
-        setFreshness(response.freshness || null);
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(requestError.message);
-          setProjects([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingList(false);
-        }
-      }
-    }
-
-    loadProjects();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    category,
-    insight,
-    minScore,
-    page,
-    pageSize,
-    selectedLanguages,
-    showOnlyWatchlist,
-    sortBy,
-    submittedSearch,
-    watchlistKey,
-  ]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [category, insight, minScore, pageSize, selectedLanguages, showOnlyWatchlist, sortBy, submittedSearch]);
-
-  useEffect(() => {
-    if (!projects.length) {
-      setSelectedId(null);
-      setIsDetailOpen(false);
-      return;
-    }
-
-    if (!projects.some((project) => project.id === selectedId)) {
-      setSelectedId(projects[0].id);
-      setIsDetailOpen(false);
-    }
-  }, [projects, selectedId]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (!selectedId) {
-      setDetailProject(null);
-      return;
-    }
-
-    setIsLoadingDetail(true);
-
-    async function loadProjectDetail() {
-      try {
-        const response = await fetchProject(selectedId);
-        if (!cancelled) {
-          setDetailProject(response);
-          setFreshness(response.freshness || null);
-        }
-      } catch (requestError) {
-        if (!cancelled) {
-          setError(requestError.message);
-          setDetailProject(null);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingDetail(false);
-        }
-      }
-    }
-
-    loadProjectDetail();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedId]);
-
-  useEffect(() => {
-    if (!isDetailOpen) {
-      return undefined;
-    }
-
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        setIsDetailOpen(false);
-      }
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isDetailOpen]);
 
   const statCards = useMemo(() => {
-    if (!stats) {
+    if (!dashboard.stats) {
       return [];
     }
 
     return [
       {
         label: "Repositorios avaliados",
-        value: stats.repositories_total,
+        value: dashboard.stats.repositories_total,
         note: "Base local pronta para virar ingestao real da API do GitHub.",
       },
       {
         label: "Analisar esta semana",
-        value: stats.high_priority_total,
+        value: dashboard.stats.high_priority_total,
         note: "Projetos com sinais mais fortes de tracao, atividade e potencial comercial.",
       },
       {
         label: "Radar de oportunidade",
-        value: stats.opportunities_total,
+        value: dashboard.stats.opportunities_total,
         note: "Projetos menores, mas com aceleracao relevante para o tamanho atual.",
       },
       {
         label: "Media de score",
-        value: stats.average_score,
-        note: `${stats.fastest_growing.full_name} lidera em crescimento recente com ${stats.fastest_growing.growth_30d}% em 30 dias.`,
+        value: dashboard.stats.average_score,
+        note: `${dashboard.stats.fastest_growing.full_name} lidera em crescimento recente com ${dashboard.stats.fastest_growing.growth_30d}% em 30 dias.`,
       },
     ];
-  }, [stats]);
-
-  const activeSidebarFilters = useMemo(() => {
-    const items = [];
-
-    if (insight !== "all") {
-      items.push({
-        key: "insight",
-        label: "Insight",
-        value: insight,
-        onClear: () => setInsight("all"),
-      });
-    }
-
-    if (minScore > 55) {
-      items.push({
-        key: "min-score",
-        label: "Score",
-        value: `>= ${minScore}`,
-        onClear: () => setMinScore(55),
-      });
-    }
-
-    if (showOnlyWatchlist) {
-      items.push({
-        key: "watchlist",
-        label: "Modo",
-        value: "Somente watchlist",
-        onClear: () => setShowOnlyWatchlist(false),
-      });
-    }
-
-    selectedLanguages.forEach((language) => {
-      items.push({
-        key: `language-${language}`,
-        label: "Linguagem",
-        value: language,
-        onClear: () =>
-          setSelectedLanguages((current) => current.filter((item) => item !== language)),
-      });
-    });
-
-    return items;
-  }, [insight, minScore, selectedLanguages, showOnlyWatchlist]);
-
-  function clearAdvancedFilters() {
-    setInsight("all");
-    setSortBy("score");
-    setMinScore(55);
-    setSelectedLanguages([]);
-    setShowOnlyWatchlist(false);
-  }
-
-  function handleSubmitSearch(event) {
-    event.preventDefault();
-    setSubmittedSearch(search.trim());
-  }
-
-  function handleToggleLanguage(language) {
-    setSelectedLanguages((current) =>
-      current.includes(language)
-        ? current.filter((item) => item !== language)
-        : [...current, language].sort((left, right) => left.localeCompare(right, "pt-BR"))
-    );
-  }
-
-  function handleOpenDetail(projectId) {
-    setSelectedId(projectId);
-    setIsDetailOpen(true);
-  }
+  }, [dashboard.stats]);
 
   return (
     <div className="app page-shell">
@@ -386,15 +65,15 @@ export default function App() {
           <h1>GitScope</h1>
         </div>
         <div className="app__topbar-meta topbar-meta">
-          <span className={`status-pill pill pill--status ${freshness?.is_stale ? "is-stale pill--stale" : ""}`}>
-            {freshness?.is_stale ? "Dados stale no banco" : "React + API local"}
+          <span className={`status-pill pill pill--status ${dashboard.freshness?.is_stale ? "is-stale pill--stale" : ""}`}>
+            {dashboard.freshness?.is_stale ? "Dados stale no banco" : "React + API local"}
           </span>
           <button
             className="ghost-button button button--ghost"
             type="button"
-            onClick={() => setShowOnlyWatchlist((current) => !current)}
+            onClick={() => filters.setShowOnlyWatchlist((current) => !current)}
           >
-            {showOnlyWatchlist ? "Ver radar completo" : "Ver watchlist"}
+            {filters.showOnlyWatchlist ? "Ver radar completo" : "Ver watchlist"}
           </button>
         </div>
       </header>
@@ -431,54 +110,54 @@ export default function App() {
           ))}
         </section>
 
-        {error ? <section className="banner banner--error error-banner">{error}</section> : null}
-        {freshness?.is_stale ? (
+        {dashboard.error ? <section className="banner banner--error error-banner">{dashboard.error}</section> : null}
+        {dashboard.freshness?.is_stale ? (
           <section className="banner banner--warning warning-banner">
-            <strong>Radar em modo degradado.</strong> {freshness.message}
+            <strong>Radar em modo degradado.</strong> {dashboard.freshness.message}
           </section>
         ) : null}
 
         <SearchBar
-          search={search}
-          onSearchChange={setSearch}
-          onSubmitSearch={handleSubmitSearch}
-          categories={categories}
-          category={category}
-          onCategoryChange={setCategory}
+          search={filters.search}
+          onSearchChange={filters.setSearch}
+          onSubmitSearch={filters.handleSubmitSearch}
+          categories={filters.categories}
+          category={filters.category}
+          onCategoryChange={filters.setCategory}
         />
 
         <section className="workspace">
           <FilterSidebar
-            activeFilters={activeSidebarFilters}
-            onClearFilters={clearAdvancedFilters}
-            insights={insights}
-            insight={insight}
-            onInsightChange={setInsight}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            minScore={minScore}
-            onMinScoreChange={setMinScore}
-            showOnlyWatchlist={showOnlyWatchlist}
-            onToggleWatchlist={() => setShowOnlyWatchlist((current) => !current)}
-            languageOptions={languageOptions}
-            selectedLanguages={selectedLanguages}
-            onToggleLanguage={handleToggleLanguage}
-            onClearLanguages={() => setSelectedLanguages([])}
+            activeFilters={filters.activeSidebarFilters}
+            onClearFilters={filters.clearAdvancedFilters}
+            insights={filters.insights}
+            insight={filters.insight}
+            onInsightChange={filters.setInsight}
+            sortBy={filters.sortBy}
+            onSortChange={filters.setSortBy}
+            minScore={filters.minScore}
+            onMinScoreChange={filters.setMinScore}
+            showOnlyWatchlist={filters.showOnlyWatchlist}
+            onToggleWatchlist={() => filters.setShowOnlyWatchlist((current) => !current)}
+            languageOptions={filters.languageOptions}
+            selectedLanguages={filters.selectedLanguages}
+            onToggleLanguage={filters.handleToggleLanguage}
+            onClearLanguages={() => filters.setSelectedLanguages([])}
           />
 
           <ProjectsBoard
-            projects={projects}
-            totalProjects={totalProjects}
-            page={page}
+            projects={dashboard.projects}
+            totalProjects={dashboard.totalProjects}
+            page={filters.page}
             totalPages={totalPages}
-            pageSize={pageSize}
+            pageSize={filters.pageSize}
             pageSizeOptions={pageSizeOptions}
-            isLoading={isLoadingList}
-            selectedId={selectedId}
-            watchlist={watchlist}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            onSelectProject={handleOpenDetail}
+            isLoading={dashboard.isLoadingList}
+            selectedId={detail.selectedId}
+            watchlist={dashboard.watchlist}
+            onPageChange={filters.setPage}
+            onPageSizeChange={filters.setPageSize}
+            onSelectProject={detail.openDetail}
           />
         </section>
 
@@ -545,11 +224,11 @@ export default function App() {
         </section>
       </main>
 
-      {isDetailOpen ? (
+      {detail.isDetailOpen ? (
         <div
           className="detail-modal"
           role="presentation"
-          onClick={() => setIsDetailOpen(false)}
+          onClick={detail.closeDetail}
         >
           <div
             className="detail-modal__panel panel"
@@ -565,12 +244,12 @@ export default function App() {
               </div>
               <div className="detail-modal__header-actions">
                 <span className="counter-chip pill pill--counter">
-                  {detailProject ? detailProject.insight : "Carregando..."}
+                  {detail.detailProject ? detail.detailProject.insight : "Carregando..."}
                 </span>
                 <button
                   className="ghost-button button button--ghost detail-modal__close"
                   type="button"
-                  onClick={() => setIsDetailOpen(false)}
+                  onClick={detail.closeDetail}
                 >
                   Fechar
                 </button>
@@ -578,17 +257,17 @@ export default function App() {
             </div>
 
             <div className="detail-modal__body">
-              {isLoadingDetail && selectedId ? (
+              {detail.isLoadingDetail && detail.selectedId ? (
                 <div className="detail-content empty-state">Carregando detalhes...</div>
               ) : (
                 <DetailPanel
-                  project={detailProject}
-                  saved={detailProject ? watchlist.has(detailProject.id) : false}
+                  project={detail.detailProject}
+                  saved={detail.detailProject ? dashboard.watchlist.has(detail.detailProject.id) : false}
                   onToggleWatchlist={(projectId, isSaved) =>
-                    watchlistAction.toggle(projectId, isSaved)
+                    dashboard.watchlistAction.toggle(projectId, isSaved)
                   }
-                  isWatchlistPending={watchlistAction.isPending}
-                  pendingProjectId={watchlistAction.pendingProjectId}
+                  isWatchlistPending={dashboard.watchlistAction.isPending}
+                  pendingProjectId={dashboard.watchlistAction.pendingProjectId}
                 />
               )}
             </div>

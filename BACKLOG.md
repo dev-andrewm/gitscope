@@ -321,7 +321,7 @@ Conclusão:
 
 ## Bloco 10: Extração da Orquestração de Estado
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -344,6 +344,15 @@ Entregáveis:
 Critério de saída:
 
 - `App.jsx` atua como container fino, sem concentrar fetch, sincronização e derivação de UI
+
+Conclusão:
+
+- filtros, paginação e derivados de busca foram extraídos para `src/hooks/useProjectFilters.js`
+- listagem, stats, freshness, watchlist e carregamento remoto foram extraídos para `src/hooks/useProjectsDashboard.js`
+- seleção, carregamento de detalhe e comportamento do modal foram extraídos para `src/hooks/useProjectDetail.js`
+- `App.jsx` passou a compor hooks e componentes, ficando sem a maior parte dos efeitos e estados diretos
+- o contador de linguagens foi preservado em catálogo próprio para evitar que opções mantidas no filtro apareçam com `0`
+- `App.jsx` foi reduzido de 600 para 279 linhas
 
 ## Bloco 11: Estabilização e Regressão Segura
 
