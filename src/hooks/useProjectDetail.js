@@ -16,6 +16,8 @@ export function useProjectDetail({ projects, onFreshness, onError }) {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
+  // Effect Events are intentionally omitted from the dependencies: they read the
+  // latest callbacks without making the fetch effect restart on every render.
   useEffect(() => {
     if (selectedId && !projects.some((project) => project.id === selectedId)) {
       setSelectedId(null);
@@ -63,7 +65,7 @@ export function useProjectDetail({ projects, onFreshness, onError }) {
     return () => {
       cancelled = true;
     };
-  }, [handleError, handleFreshness, isDetailOpen, selectedId]);
+  }, [isDetailOpen, selectedId]);
 
   useEffect(() => {
     if (!isDetailOpen) {
@@ -87,9 +89,13 @@ export function useProjectDetail({ projects, onFreshness, onError }) {
   }, [isDetailOpen]);
 
   const openDetail = useCallback((projectId) => {
+    if (projectId !== selectedId) {
+      setDetailProject(null);
+    }
+
     setSelectedId(projectId);
     setIsDetailOpen(true);
-  }, []);
+  }, [selectedId]);
 
   const closeDetail = useCallback(() => {
     setIsDetailOpen(false);
