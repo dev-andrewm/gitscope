@@ -13,6 +13,15 @@ export const GITHUB_RETRY_BASE_DELAY_MS = Number(
 export const PROJECT_READ_CACHE_TTL_MS = Number(process.env.PROJECT_READ_CACHE_TTL_MS || 30000);
 export const SYNC_WORKER_INTERVAL_MS = Number(process.env.SYNC_WORKER_INTERVAL_MS || 900000);
 export const SYNC_WORKER_RUN_ON_START = process.env.SYNC_WORKER_RUN_ON_START !== "false";
+export const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME || "gitscope_session";
+export const AUTH_CODE_TTL_MS = Number(process.env.AUTH_CODE_TTL_MS || 10 * 60 * 1000);
+export const AUTH_SESSION_TTL_MS = Number(
+  process.env.AUTH_SESSION_TTL_MS || 7 * 24 * 60 * 60 * 1000
+);
+export const AUTH_MAX_CODE_ATTEMPTS = Number(process.env.AUTH_MAX_CODE_ATTEMPTS || 5);
+export const AUTH_SECRET =
+  process.env.AUTH_SECRET || "gitscope-local-development-auth-secret";
+export const NODE_ENV = process.env.NODE_ENV || "development";
 
 export function isDatabaseConfigured() {
   return Boolean(DATABASE_URL);

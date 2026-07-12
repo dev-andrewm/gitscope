@@ -2,6 +2,8 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import { GITSCOPE_DEMO_USER_EMAIL, isDatabaseConfigured } from "./lib/config.js";
 import { logger } from "./lib/logger.js";
+import { clearSessionCookie, readCookie, setSessionCookie } from "./lib/session-cookie.js";
+import * as authService from "./services/auth-service.js";
 import * as projectsService from "./services/projects-service.js";
 import * as watchlistService from "./services/watchlist-service.js";
 
@@ -20,6 +22,42 @@ export function createApp() {
       databaseConfigured: isDatabaseConfigured(),
     });
   });
+
+  app.post("/api/auth/request-code", asyncHandler(async (request, response) => {
+    const result = await authService.requestLoginCode(
+      request.body?.email,
+      getRequestMetadata(request)
+    );
+
+    response.status(202).json(result);
+  }));
+
+  app.post("/api/auth/verify-code", asyncHandler(async (request, response) => {
+    const result = await authService.verifyLoginCode(
+      request.body?.email,
+      request.body?.code,
+      getRequestMetadata(request)
+    );
+
+    setSessionCookie(response, result.token);
+
+    response.json({
+      authenticated: true,
+      user: result.user,
+      session_expires_at: result.session_expires_at,
+    });
+  }));
+
+  app.get("/api/auth/session", asyncHandler(async (request, response) => {
+    const result = await authService.getSession(readCookie(request));
+    response.json(result);
+  }));
+
+  app.post("/api/auth/logout", asyncHandler(async (request, response) => {
+    await authService.logout(readCookie(request));
+    clearSessionCookie(response);
+    response.json({ authenticated: false });
+  }));
 
   app.get("/api/projects", asyncHandler(async (request, response) => {
     response.json(await projectsService.listProjects(request.query, DEFAULT_USER));
@@ -68,6 +106,14 @@ export function createApp() {
   }));
 
   app.use((error, _request, response, _next) => {
+    if (error instanceof authService.AuthError) {
+      response.status(400).json({
+        error: error.message,
+        code: error.code,
+      });
+      return;
+    }
+
     logger.error("api.request_failed", { error });
     response.status(503).json({
       error: "Servico temporariamente indisponivel.",
@@ -80,6 +126,13 @@ export function createApp() {
 function asyncHandler(handler) {
   return (request, response, next) => {
     Promise.resolve(handler(request, response, next)).catch(next);
+  };
+}
+
+function getRequestMetadata(request) {
+  return {
+    requestIp: request.ip || request.socket?.remoteAddress || "",
+    userAgent: request.get("user-agent") || "",
   };
 }
 

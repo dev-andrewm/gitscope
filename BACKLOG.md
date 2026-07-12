@@ -427,7 +427,7 @@ Conclusão:
 
 ## Bloco 13: Backend de OTP, Sessão e Email
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -448,6 +448,16 @@ Entregáveis:
 Critério de saída:
 
 - backend consegue gerar código, validar código e criar sessão segura
+
+Conclusão:
+
+- `auth-service` foi criado para normalizar email, gerar código, validar código, criar sessão, consultar sessão e fazer logout
+- `postgres-auth-repository` foi criado para persistir códigos de login e sessões usando as tabelas do Bloco 12
+- helpers de criptografia foram adicionados para gerar código, gerar token e salvar hash de código/token
+- helpers de cookie foram adicionados para ler, definir e limpar cookie `HttpOnly` de sessão
+- provider inicial de email em modo dev foi criado via logger, falhando explicitamente em produção sem provedor real
+- endpoints `/api/auth/request-code`, `/api/auth/verify-code`, `/api/auth/session` e `/api/auth/logout` foram adicionados
+- testes cobrem fluxo de código, criação/consulta/logout de sessão e contrato dos cookies
 
 ## Bloco 14: Login Obrigatório em Toda a API
 
