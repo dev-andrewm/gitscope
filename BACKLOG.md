@@ -494,7 +494,7 @@ Conclusão:
 
 ## Bloco 15: Segurança, Rate Limit e Proteção da Chave GitHub
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -515,6 +515,15 @@ Entregáveis:
 Critério de saída:
 
 - abuso simples de login, busca e mutações é bloqueado por limites claros
+
+Conclusão:
+
+- rate limit em memória foi adicionado para tráfego global, envio/verificação de código, rotas autenticadas e mutações de watchlist
+- validação de `Origin` foi adicionada para mutações HTTP
+- filtros de `/api/projects` passaram a rejeitar chaves desconhecidas, busca excessiva, página fora do limite e mais de 10 linguagens
+- alerta de rate limit baixo do GitHub foi adicionado sem logar token ou headers sensíveis
+- configurações `APP_ORIGIN` e `GITHUB_RATE_LIMIT_LOW_REMAINING` foram adicionadas
+- testes cobrem rate limit, Origin e validação de filtros
 
 ## Bloco 16: Frontend Auth-First
 

@@ -4,16 +4,52 @@ import { isDatabaseConfigured } from "./lib/config.js";
 import { logger } from "./lib/logger.js";
 import { clearSessionCookie, readCookie, setSessionCookie } from "./lib/session-cookie.js";
 import { requireAuth } from "./middleware/require-auth.js";
+import { createRateLimit, getRequestIp } from "./middleware/rate-limit.js";
+import { validateOrigin } from "./middleware/validate-origin.js";
+import { validateProjectFilters } from "./middleware/validate-project-filters.js";
 import * as authService from "./services/auth-service.js";
 import * as projectsService from "./services/projects-service.js";
 import * as watchlistService from "./services/watchlist-service.js";
 
 const PORT = 3001;
+const globalRateLimit = createRateLimit({
+  keyPrefix: "global",
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+});
+const authRequestCodeRateLimit = createRateLimit({
+  keyPrefix: "auth:request-code",
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  keyGenerator: (request) =>
+    `${getRequestIp(request)}:${String(request.body?.email || "").trim().toLowerCase()}`,
+});
+const authVerifyCodeRateLimit = createRateLimit({
+  keyPrefix: "auth:verify-code",
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  keyGenerator: (request) =>
+    `${getRequestIp(request)}:${String(request.body?.email || "").trim().toLowerCase()}`,
+});
+const authenticatedRateLimit = createRateLimit({
+  keyPrefix: "authenticated",
+  windowMs: 60 * 1000,
+  max: 120,
+  keyGenerator: (request) => request.user?.email || getRequestIp(request),
+});
+const watchlistMutationRateLimit = createRateLimit({
+  keyPrefix: "watchlist:mutation",
+  windowMs: 60 * 1000,
+  max: 30,
+  keyGenerator: (request) => request.user?.email || getRequestIp(request),
+});
 
 export function createApp() {
   const app = express();
 
   app.use(express.json());
+  app.use(globalRateLimit);
+  app.use(validateOrigin);
 
   app.get("/api/health", (_request, response) => {
     response.json({
@@ -23,30 +59,38 @@ export function createApp() {
     });
   });
 
-  app.post("/api/auth/request-code", asyncHandler(async (request, response) => {
-    const result = await authService.requestLoginCode(
-      request.body?.email,
-      getRequestMetadata(request)
-    );
+  app.post(
+    "/api/auth/request-code",
+    authRequestCodeRateLimit,
+    asyncHandler(async (request, response) => {
+      const result = await authService.requestLoginCode(
+        request.body?.email,
+        getRequestMetadata(request)
+      );
 
-    response.status(202).json(result);
-  }));
+      response.status(202).json(result);
+    })
+  );
 
-  app.post("/api/auth/verify-code", asyncHandler(async (request, response) => {
-    const result = await authService.verifyLoginCode(
-      request.body?.email,
-      request.body?.code,
-      getRequestMetadata(request)
-    );
+  app.post(
+    "/api/auth/verify-code",
+    authVerifyCodeRateLimit,
+    asyncHandler(async (request, response) => {
+      const result = await authService.verifyLoginCode(
+        request.body?.email,
+        request.body?.code,
+        getRequestMetadata(request)
+      );
 
-    setSessionCookie(response, result.token);
+      setSessionCookie(response, result.token);
 
-    response.json({
-      authenticated: true,
-      user: result.user,
-      session_expires_at: result.session_expires_at,
-    });
-  }));
+      response.json({
+        authenticated: true,
+        user: result.user,
+        session_expires_at: result.session_expires_at,
+      });
+    })
+  );
 
   app.get("/api/auth/session", asyncHandler(async (request, response) => {
     const result = await authService.getSession(readCookie(request));
@@ -59,60 +103,93 @@ export function createApp() {
     response.json({ authenticated: false });
   }));
 
-  app.get("/api/projects", requireAuth, asyncHandler(async (request, response) => {
-    response.json(await projectsService.listProjects(request.query, request.user.email));
-  }));
+  app.get(
+    "/api/projects",
+    requireAuth,
+    authenticatedRateLimit,
+    validateProjectFilters,
+    asyncHandler(async (request, response) => {
+      response.json(await projectsService.listProjects(request.query, request.user.email));
+    })
+  );
 
-  app.get("/api/projects/:id", requireAuth, asyncHandler(async (request, response) => {
-    const project = await projectsService.getProjectById(
-      request.params.id,
-      request.user.email
-    );
-
-    if (!project) {
-      response.status(404).json({ error: "Project not found" });
-      return;
-    }
-
-    response.json(project);
-  }));
-
-  app.get("/api/stats", requireAuth, asyncHandler(async (request, response) => {
-    response.json(await projectsService.getStats(request.user.email));
-  }));
-
-  app.get("/api/watchlist", requireAuth, asyncHandler(async (request, response) => {
-    response.json(await watchlistService.getWatchlist(request.user.email));
-  }));
-
-  app.post("/api/watchlist", requireAuth, asyncHandler(async (request, response) => {
-    const projectId = request.body?.project_id;
-
-    if (!projectId) {
-      response.status(400).json({ error: "project_id is required" });
-      return;
-    }
-
-    const result = await watchlistService.addWatchlistItem(
-      projectId,
-      request.user.email
-    );
-    if (!result) {
-      response.status(404).json({ error: "Project not found" });
-      return;
-    }
-
-    response.status(201).json(result);
-  }));
-
-  app.delete("/api/watchlist/:projectId", requireAuth, asyncHandler(async (request, response) => {
-    response.json(
-      await watchlistService.removeWatchlistItem(
-        request.params.projectId,
+  app.get(
+    "/api/projects/:id",
+    requireAuth,
+    authenticatedRateLimit,
+    asyncHandler(async (request, response) => {
+      const project = await projectsService.getProjectById(
+        request.params.id,
         request.user.email
-      )
-    );
-  }));
+      );
+
+      if (!project) {
+        response.status(404).json({ error: "Project not found" });
+        return;
+      }
+
+      response.json(project);
+    })
+  );
+
+  app.get(
+    "/api/stats",
+    requireAuth,
+    authenticatedRateLimit,
+    asyncHandler(async (request, response) => {
+      response.json(await projectsService.getStats(request.user.email));
+    })
+  );
+
+  app.get(
+    "/api/watchlist",
+    requireAuth,
+    authenticatedRateLimit,
+    asyncHandler(async (request, response) => {
+      response.json(await watchlistService.getWatchlist(request.user.email));
+    })
+  );
+
+  app.post(
+    "/api/watchlist",
+    requireAuth,
+    authenticatedRateLimit,
+    watchlistMutationRateLimit,
+    asyncHandler(async (request, response) => {
+      const projectId = request.body?.project_id;
+
+      if (!projectId) {
+        response.status(400).json({ error: "project_id is required" });
+        return;
+      }
+
+      const result = await watchlistService.addWatchlistItem(
+        projectId,
+        request.user.email
+      );
+      if (!result) {
+        response.status(404).json({ error: "Project not found" });
+        return;
+      }
+
+      response.status(201).json(result);
+    })
+  );
+
+  app.delete(
+    "/api/watchlist/:projectId",
+    requireAuth,
+    authenticatedRateLimit,
+    watchlistMutationRateLimit,
+    asyncHandler(async (request, response) => {
+      response.json(
+        await watchlistService.removeWatchlistItem(
+          request.params.projectId,
+          request.user.email
+        )
+      );
+    })
+  );
 
   app.use((error, _request, response, _next) => {
     if (error instanceof authService.AuthError) {

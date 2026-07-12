@@ -22,6 +22,10 @@ export const AUTH_MAX_CODE_ATTEMPTS = Number(process.env.AUTH_MAX_CODE_ATTEMPTS 
 export const AUTH_SECRET =
   process.env.AUTH_SECRET || "gitscope-local-development-auth-secret";
 export const NODE_ENV = process.env.NODE_ENV || "development";
+export const APP_ORIGIN = process.env.APP_ORIGIN || "";
+export const GITHUB_RATE_LIMIT_LOW_REMAINING = Number(
+  process.env.GITHUB_RATE_LIMIT_LOW_REMAINING || 100
+);
 
 export function isDatabaseConfigured() {
   return Boolean(DATABASE_URL);

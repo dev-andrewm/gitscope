@@ -1,6 +1,7 @@
 import {
   GITHUB_API_BASE_URL,
   GITHUB_MAX_RETRY_ATTEMPTS,
+  GITHUB_RATE_LIMIT_LOW_REMAINING,
   GITHUB_RETRY_BASE_DELAY_MS,
   GITHUB_TOKEN,
   isGitHubConfigured,
@@ -96,6 +97,17 @@ async function githubRequest(path, options = {}) {
       });
       const rateLimit = parseRateLimit(response);
       latestRateLimit = rateLimit;
+
+      if (
+        rateLimit.remaining !== null &&
+        rateLimit.remaining <= GITHUB_RATE_LIMIT_LOW_REMAINING
+      ) {
+        logger.warn("github.rate_limit_low", {
+          path,
+          remaining: rateLimit.remaining,
+          reset_at: rateLimit.resetAt,
+        });
+      }
 
       if (response.ok) {
         return response;
