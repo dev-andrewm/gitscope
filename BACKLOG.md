@@ -527,7 +527,7 @@ Conclusão:
 
 ## Bloco 16: Frontend Auth-First
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -549,6 +549,16 @@ Entregáveis:
 Critério de saída:
 
 - antes da autenticação não há cards, filtros, stats nem requests do dashboard
+
+Conclusão:
+
+- `App` passou a orquestrar autenticação via `AuthGate`
+- `DashboardApp` foi separado e só é montado após sessão autenticada
+- `useAuthSession` foi criado para sessão, envio de código, verificação e logout
+- `VegaLoginScreen` foi criada como primeira tela do site
+- logout foi adicionado no topo do dashboard
+- cliente API passou a enviar cookies com `credentials: "include"`
+- testes do cliente API cobrem endpoints de autenticação e cookies
 
 ## Bloco 17: Testes, Validação e Fechamento do Login Obrigatório
 

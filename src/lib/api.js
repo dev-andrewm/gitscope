@@ -103,6 +103,7 @@
  */
 async function request(path, options = {}) {
   const response = await fetch(path, {
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...(options.headers || {}),
@@ -177,5 +178,39 @@ export function addWatchlistItem(projectId) {
 export function removeWatchlistItem(projectId) {
   return request(`/api/watchlist/${projectId}`, {
     method: "DELETE",
+  });
+}
+
+/** @returns {Promise<{ authenticated: boolean, user: { id: string, email: string } | null, session_expires_at?: string }>} */
+export function fetchAuthSession() {
+  return request("/api/auth/session");
+}
+
+/**
+ * @param {string} email
+ * @returns {Promise<{ accepted: boolean, email: string, expires_at: string }>}
+ */
+export function requestLoginCode(email) {
+  return request("/api/auth/request-code", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+/**
+ * @param {{ email: string, code: string }} payload
+ * @returns {Promise<{ authenticated: boolean, user: { id: string, email: string }, session_expires_at: string }>}
+ */
+export function verifyLoginCode(payload) {
+  return request("/api/auth/verify-code", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** @returns {Promise<{ authenticated: boolean }>} */
+export function logoutSession() {
+  return request("/api/auth/logout", {
+    method: "POST",
   });
 }

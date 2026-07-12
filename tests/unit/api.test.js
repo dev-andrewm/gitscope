@@ -1,10 +1,14 @@
 import {
   addWatchlistItem,
+  fetchAuthSession,
   fetchProject,
   fetchProjects,
   fetchStats,
   fetchWatchlist,
+  logoutSession,
   removeWatchlistItem,
+  requestLoginCode,
+  verifyLoginCode,
 } from "../../src/lib/api.js";
 
 function mockJsonResponse(payload, { ok = true, status = 200 } = {}) {
@@ -51,6 +55,7 @@ describe("api client", () => {
         headers: expect.objectContaining({
           "Content-Type": "application/json",
         }),
+        credentials: "include",
       })
     );
   });
@@ -105,6 +110,55 @@ describe("api client", () => {
     );
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/stats", expect.any(Object));
     expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/watchlist", expect.any(Object));
+  });
+
+  test("uses the expected auth endpoints and includes cookies", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockJsonResponse({
+        authenticated: false,
+      })
+    );
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchAuthSession();
+    await requestLoginCode("andre@example.com");
+    await verifyLoginCode({ email: "andre@example.com", code: "123456" });
+    await logoutSession();
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/auth/session",
+      expect.objectContaining({
+        credentials: "include",
+      })
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/auth/request-code",
+      expect.objectContaining({
+        credentials: "include",
+        method: "POST",
+        body: JSON.stringify({ email: "andre@example.com" }),
+      })
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/auth/verify-code",
+      expect.objectContaining({
+        credentials: "include",
+        method: "POST",
+        body: JSON.stringify({ email: "andre@example.com", code: "123456" }),
+      })
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      4,
+      "/api/auth/logout",
+      expect.objectContaining({
+        credentials: "include",
+        method: "POST",
+      })
+    );
   });
 
   test("uses the expected watchlist mutation endpoints and payloads", async () => {
