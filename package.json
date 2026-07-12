@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:api": "node --watch server/index.js",
+    "dev:api": "node server/index.js",
+    "dev:api:watch": "node --watch server/index.js",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.js",
     "db:seed:sample": "node scripts/seed-sample-db.js",

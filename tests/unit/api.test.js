@@ -219,4 +219,20 @@ describe("api client", () => {
 
     await expect(fetchStats()).rejects.toThrow("Request failed: 503");
   });
+
+  test("throws a clearer auth error when the auth API is missing", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => {
+        throw new Error("invalid json");
+      },
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(requestLoginCode("andre@example.com")).rejects.toThrow(
+      "API de autenticacao nao encontrada. Inicie o backend do GitScope."
+    );
+  });
 });

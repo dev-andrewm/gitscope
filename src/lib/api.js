@@ -102,21 +102,39 @@
  * @returns {Promise<T>}
  */
 async function request(path, options = {}) {
-  const response = await fetch(path, {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+  let response;
+
+  try {
+    response = await fetch(path, {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+  } catch (error) {
+    throw new Error(
+      path.startsWith("/api/auth")
+        ? "API de autenticacao indisponivel. Verifique se o backend esta rodando."
+        : error.message
+    );
+  }
 
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload.error || `Request failed: ${response.status}`);
+    throw new Error(payload.error || getFallbackErrorMessage(path, response.status));
   }
 
   return response.json();
+}
+
+function getFallbackErrorMessage(path, status) {
+  if (path.startsWith("/api/auth") && status === 404) {
+    return "API de autenticacao nao encontrada. Inicie o backend do GitScope.";
+  }
+
+  return `Request failed: ${status}`;
 }
 
 /**
