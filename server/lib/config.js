@@ -6,6 +6,8 @@ export const GITHUB_API_BASE_URL =
   process.env.GITHUB_API_BASE_URL || "https://api.github.com";
 export const GITSCOPE_DEMO_USER_EMAIL =
   process.env.GITSCOPE_DEMO_USER_EMAIL || "demo@gitscope.local";
+export const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
+export const AUTH_EMAIL_FROM = process.env.AUTH_EMAIL_FROM || "";
 export const GITHUB_MAX_RETRY_ATTEMPTS = Number(process.env.GITHUB_MAX_RETRY_ATTEMPTS || 4);
 export const GITHUB_RETRY_BASE_DELAY_MS = Number(
   process.env.GITHUB_RETRY_BASE_DELAY_MS || 1000

@@ -1,0 +1,55 @@
+services:
+  - type: web
+    name: gitscope
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm ci && npm run build
+    preDeployCommand: npm run db:migrate
+    startCommand: npm run start:api
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gitscope-db
+          property: connectionString
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: AUTH_EMAIL_FROM
+        sync: false
+      - key: GITHUB_RATE_LIMIT_LOW_REMAINING
+        value: "100"
+
+  - type: cron
+    name: gitscope-sync
+    runtime: node
+    plan: starter
+    region: oregon
+    schedule: "0 */6 * * *"
+    buildCommand: npm ci
+    startCommand: npm run sync:github:ai-broad
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gitscope-db
+          property: connectionString
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_RATE_LIMIT_LOW_REMAINING
+        value: "100"
+
+databases:
+  - name: gitscope-db
+    databaseName: gitscope
+    user: gitscope
+    plan: basic-256mb
+    region: oregon

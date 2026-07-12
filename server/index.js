@@ -1,6 +1,7 @@
 import express from "express";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isDatabaseConfigured } from "./lib/config.js";
+import { isDatabaseConfigured, NODE_ENV } from "./lib/config.js";
 import { logger } from "./lib/logger.js";
 import { clearSessionCookie, readCookie, setSessionCookie } from "./lib/session-cookie.js";
 import { requireAuth } from "./middleware/require-auth.js";
@@ -11,7 +12,10 @@ import * as authService from "./services/auth-service.js";
 import * as projectsService from "./services/projects-service.js";
 import * as watchlistService from "./services/watchlist-service.js";
 
-const PORT = 3001;
+const PORT = Number(process.env.PORT || 3001);
+const currentFile = fileURLToPath(import.meta.url);
+const currentDir = path.dirname(currentFile);
+const clientDistDir = path.resolve(currentDir, "..", "dist");
 const globalRateLimit = createRateLimit({
   keyPrefix: "global",
   windowMs: 15 * 60 * 1000,
@@ -191,6 +195,13 @@ export function createApp() {
     })
   );
 
+  if (NODE_ENV === "production") {
+    app.use(express.static(clientDistDir));
+    app.get(/^(?!\/api(?:\/|$)).*/, (_request, response) => {
+      response.sendFile(path.join(clientDistDir, "index.html"));
+    });
+  }
+
   app.use((error, _request, response, _next) => {
     if (error instanceof authService.AuthError) {
       response.status(400).json({
@@ -222,7 +233,6 @@ function getRequestMetadata(request) {
   };
 }
 
-const currentFile = fileURLToPath(import.meta.url);
 if (process.argv[1] === currentFile) {
   const app = createApp();
   app.listen(PORT, () => {
