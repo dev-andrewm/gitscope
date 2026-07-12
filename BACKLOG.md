@@ -461,7 +461,7 @@ Conclusão:
 
 ## Bloco 14: Login Obrigatório em Toda a API
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -482,6 +482,15 @@ Entregáveis:
 Critério de saída:
 
 - API retorna `401` para qualquer rota de produto sem cookie válido
+
+Conclusão:
+
+- middleware `requireAuth` foi criado para resolver sessão via cookie e bloquear requests sem usuário autenticado
+- rotas de projetos, stats e watchlist passaram a exigir sessão
+- `DEFAULT_USER` foi removido do fluxo de produto em `server/index.js`
+- services de projetos e watchlist agora recebem `request.user.email` nas rotas HTTP
+- watchlists foram validadas como isoladas por email autenticado
+- testes cobrem bloqueio `401`, passagem de usuário autenticado e ausência de fallback demo nas rotas de produto
 
 ## Bloco 15: Segurança, Rate Limit e Proteção da Chave GitHub
 

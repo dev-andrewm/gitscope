@@ -62,4 +62,58 @@ describe("watchlist persistence", () => {
       await pool.end();
     }
   });
+
+  test("keeps watchlists isolated by authenticated email", async () => {
+    const pool = await createTestPool();
+    const dbModule = await import("../../server/lib/db.js");
+    dbModule.setPoolForTesting(pool);
+
+    try {
+      await pool.query(
+        `
+          insert into repositories (
+            project_key,
+            github_id,
+            full_name,
+            owner_login,
+            repo_name,
+            html_url
+          ) values
+            ($1, $2, $3, $4, $5, $6),
+            ($7, $8, $9, $10, $11, $12)
+        `,
+        [
+          "openhands-openhands",
+          771302083,
+          "OpenHands/OpenHands",
+          "OpenHands",
+          "OpenHands",
+          "https://github.com/OpenHands/OpenHands",
+          "danny-avila-librechat",
+          600596928,
+          "danny-avila/LibreChat",
+          "danny-avila",
+          "LibreChat",
+          "https://github.com/danny-avila/LibreChat",
+        ]
+      );
+
+      const watchlistService = await import("../../server/services/watchlist-service.js");
+
+      await watchlistService.addWatchlistItem("openhands-openhands", "a@example.com");
+      await watchlistService.addWatchlistItem("danny-avila-librechat", "b@example.com");
+
+      await expect(watchlistService.getWatchlist("a@example.com")).resolves.toEqual({
+        user_id: "a@example.com",
+        project_ids: ["openhands-openhands"],
+      });
+      await expect(watchlistService.getWatchlist("b@example.com")).resolves.toEqual({
+        user_id: "b@example.com",
+        project_ids: ["danny-avila-librechat"],
+      });
+    } finally {
+      dbModule.clearPoolForTesting();
+      await pool.end();
+    }
+  });
 });

@@ -1,14 +1,14 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
-import { GITSCOPE_DEMO_USER_EMAIL, isDatabaseConfigured } from "./lib/config.js";
+import { isDatabaseConfigured } from "./lib/config.js";
 import { logger } from "./lib/logger.js";
 import { clearSessionCookie, readCookie, setSessionCookie } from "./lib/session-cookie.js";
+import { requireAuth } from "./middleware/require-auth.js";
 import * as authService from "./services/auth-service.js";
 import * as projectsService from "./services/projects-service.js";
 import * as watchlistService from "./services/watchlist-service.js";
 
 const PORT = 3001;
-const DEFAULT_USER = GITSCOPE_DEMO_USER_EMAIL;
 
 export function createApp() {
   const app = express();
@@ -59,12 +59,15 @@ export function createApp() {
     response.json({ authenticated: false });
   }));
 
-  app.get("/api/projects", asyncHandler(async (request, response) => {
-    response.json(await projectsService.listProjects(request.query, DEFAULT_USER));
+  app.get("/api/projects", requireAuth, asyncHandler(async (request, response) => {
+    response.json(await projectsService.listProjects(request.query, request.user.email));
   }));
 
-  app.get("/api/projects/:id", asyncHandler(async (request, response) => {
-    const project = await projectsService.getProjectById(request.params.id, DEFAULT_USER);
+  app.get("/api/projects/:id", requireAuth, asyncHandler(async (request, response) => {
+    const project = await projectsService.getProjectById(
+      request.params.id,
+      request.user.email
+    );
 
     if (!project) {
       response.status(404).json({ error: "Project not found" });
@@ -74,15 +77,15 @@ export function createApp() {
     response.json(project);
   }));
 
-  app.get("/api/stats", asyncHandler(async (_request, response) => {
-    response.json(await projectsService.getStats(DEFAULT_USER));
+  app.get("/api/stats", requireAuth, asyncHandler(async (request, response) => {
+    response.json(await projectsService.getStats(request.user.email));
   }));
 
-  app.get("/api/watchlist", asyncHandler(async (_request, response) => {
-    response.json(await watchlistService.getWatchlist(DEFAULT_USER));
+  app.get("/api/watchlist", requireAuth, asyncHandler(async (request, response) => {
+    response.json(await watchlistService.getWatchlist(request.user.email));
   }));
 
-  app.post("/api/watchlist", asyncHandler(async (request, response) => {
+  app.post("/api/watchlist", requireAuth, asyncHandler(async (request, response) => {
     const projectId = request.body?.project_id;
 
     if (!projectId) {
@@ -90,7 +93,10 @@ export function createApp() {
       return;
     }
 
-    const result = await watchlistService.addWatchlistItem(projectId, DEFAULT_USER);
+    const result = await watchlistService.addWatchlistItem(
+      projectId,
+      request.user.email
+    );
     if (!result) {
       response.status(404).json({ error: "Project not found" });
       return;
@@ -99,9 +105,12 @@ export function createApp() {
     response.status(201).json(result);
   }));
 
-  app.delete("/api/watchlist/:projectId", asyncHandler(async (request, response) => {
+  app.delete("/api/watchlist/:projectId", requireAuth, asyncHandler(async (request, response) => {
     response.json(
-      await watchlistService.removeWatchlistItem(request.params.projectId, DEFAULT_USER)
+      await watchlistService.removeWatchlistItem(
+        request.params.projectId,
+        request.user.email
+      )
     );
   }));
 
