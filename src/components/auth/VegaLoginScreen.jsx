@@ -132,15 +132,6 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
             </div>
           </form>
         </section>
-
-        <aside className="auth-sidecar">
-          <p className="eyebrow">Protecao de uso</p>
-          <h2>Login antes de qualquer consulta.</h2>
-          <p>
-            Essa barreira reduz abuso da chave do GitHub, limita sessoes por
-            usuario e prepara o produto para cotas por email.
-          </p>
-        </aside>
       </main>
     </div>
   );
