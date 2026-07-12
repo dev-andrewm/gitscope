@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { FilterSidebar } from "./components/layout/FilterSidebar.jsx";
+import { LanguageSelector } from "./components/i18n/LanguageSelector.jsx";
 import { SearchBar } from "./components/layout/SearchBar.jsx";
 import { DetailPanel } from "./components/projects/DetailPanel.jsx";
 import { ProjectsBoard } from "./components/projects/ProjectsBoard.jsx";
@@ -65,6 +66,7 @@ export function DashboardApp({ user, onLogout }) {
           <h1>GitScope</h1>
         </div>
         <div className="app__topbar-meta topbar-meta">
+          <LanguageSelector className="language-selector--topbar" />
           <span className={`status-pill pill pill--status ${dashboard.freshness?.is_stale ? "is-stale pill--stale" : ""}`}>
             {dashboard.freshness?.is_stale ? "Dados stale no banco" : "React + API local"}
           </span>

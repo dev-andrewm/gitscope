@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LanguageSelector } from "../i18n/LanguageSelector.jsx";
 
 export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" }) {
   const [email, setEmail] = useState("");
@@ -54,6 +55,8 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
 
       <main className="auth-screen__shell">
         <section className="auth-card panel">
+          <LanguageSelector className="language-selector--auth" />
+
           <div className="auth-card__brand">
             <p className="eyebrow">Acesso protegido</p>
             <h1>GitScope</h1>

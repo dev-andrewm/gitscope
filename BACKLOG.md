@@ -585,6 +585,40 @@ Critério de saída:
 
 - `npm test -- --run`, `npm run build` e validação manual do login passam
 
+## Bloco 18: Fundação de Internacionalização no Frontend
+
+Status: `Done`
+
+Objetivo:
+
+- preparar o frontend para suportar português, inglês e espanhol sem reescrever telas depois
+
+Tarefas:
+
+75. Criar catálogo inicial de idiomas suportados.
+76. Criar `I18nProvider`, `useI18n` e função `t()`.
+77. Persistir idioma escolhido em `localStorage`.
+78. Atualizar `document.documentElement.lang` conforme idioma ativo.
+79. Criar seletor de idioma reutilizável.
+80. Exibir seletor na tela de login e no topo do dashboard.
+81. Adicionar testes unitários da camada i18n.
+
+Entregáveis:
+
+- base técnica de i18n pronta para tradução incremental das telas
+
+Critério de saída:
+
+- seletor de idioma aparece em login e dashboard, persiste a escolha e testes/build passam
+
+Conclusão:
+
+- idiomas `pt-BR`, `en` e `es` foram cadastrados
+- provider global de i18n foi adicionado ao app
+- seletor de idioma reutilizável foi criado e ligado no login/dashboard
+- `localStorage` e atributo `lang` do documento passaram a refletir o idioma escolhido
+- testes unitários cobrem normalização, tradução e fallback
+
 ## Ordem Recomendada
 
 1. Bloco 1
@@ -604,6 +638,7 @@ Critério de saída:
 15. Bloco 15
 16. Bloco 16
 17. Bloco 17
+18. Bloco 18
 
 ## Lote Inicial Recomendado
 

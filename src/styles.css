@@ -135,6 +135,45 @@ main {
   gap: 12px;
 }
 
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.language-selector select {
+  min-width: 132px;
+  border: 1px solid rgba(109, 226, 210, 0.22);
+  border-radius: 999px;
+  background: rgba(3, 18, 22, 0.74);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: 0;
+  outline: none;
+  padding: 9px 12px;
+  text-transform: none;
+}
+
+.language-selector select:focus {
+  border-color: rgba(109, 226, 210, 0.72);
+  box-shadow: 0 0 0 3px rgba(109, 226, 210, 0.12);
+}
+
+.language-selector--auth {
+  justify-content: flex-end;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.language-selector--topbar {
+  flex-shrink: 0;
+}
+
 .status-pill,
 .counter-chip,
 .tag,
@@ -1446,6 +1485,15 @@ main {
 
   .auth-form__actions {
     flex-direction: column;
+  }
+
+  .language-selector,
+  .language-selector select {
+    width: 100%;
+  }
+
+  .language-selector {
+    justify-content: space-between;
   }
 
   .detail-modal {
