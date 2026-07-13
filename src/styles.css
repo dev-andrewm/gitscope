@@ -513,6 +513,8 @@ main {
 }
 
 .search-bar__group {
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -545,6 +547,8 @@ main {
 
 .search-input-wrap {
   position: relative;
+  width: 100%;
+  min-width: 0;
 }
 
 .search-input-wrap input {
@@ -584,6 +588,9 @@ main {
 
 .filter-menu {
   position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .filter-menu__trigger {
@@ -601,6 +608,13 @@ main {
   text-align: left;
   outline: none;
   transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.filter-menu__trigger > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .filter-menu__trigger:hover,
@@ -680,6 +694,10 @@ main {
   grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
   gap: 22px;
   margin-bottom: 22px;
+}
+
+.workspace > * {
+  min-width: 0;
 }
 
 .board,
@@ -1481,6 +1499,23 @@ main {
   .filter-sidebar,
   .auth-card {
     padding: 18px;
+  }
+
+  .search-bar {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .search-bar__group,
+  .search-input-wrap,
+  .filter-menu,
+  .filter-menu__trigger,
+  .filter-menu__panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .auth-screen {
