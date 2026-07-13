@@ -661,6 +661,40 @@ Conclusão:
 - horário de validade do código usa a formatação regional do idioma ativo
 - testes cobrem textos, interpolação e erros de autenticação
 
+## Bloco 20: Internacionalização do Dashboard
+
+Status: `Done`
+
+Objetivo:
+
+- disponibilizar a apresentação e os indicadores do dashboard nos três idiomas
+
+Tarefas:
+
+88. Traduzir cabeçalho, status, watchlist e logout.
+89. Traduzir hero e destaques de posicionamento do radar.
+90. Traduzir cards de estatísticas e interpolar dados dinâmicos.
+91. Traduzir avisos de erro e modo degradado.
+92. Traduzir pipeline explicativo e regras de decisão.
+93. Garantir paridade estrutural entre os catálogos de idiomas.
+94. Adicionar testes das traduções do dashboard.
+
+Entregáveis:
+
+- dashboard institucional e analítico localizado em português, inglês e espanhol
+
+Critério de saída:
+
+- troca de idioma atualiza topo, hero, stats, avisos e pipeline sem recarregar a página
+
+Conclusão:
+
+- cabeçalho, hero, destaques e ações globais foram internacionalizados
+- estatísticas e nota de crescimento usam traduções com dados interpolados
+- avisos gerais deixaram de exibir mensagens fixas em português
+- pipeline e tabela de regras foram traduzidos nos três idiomas
+- teste de paridade garante que todos os catálogos possuam as mesmas chaves
+
 ## Ordem Recomendada
 
 1. Bloco 1
@@ -682,6 +716,7 @@ Conclusão:
 17. Bloco 17
 18. Bloco 18
 19. Bloco 19
+20. Bloco 20
 
 ## Lote Inicial Recomendado
 

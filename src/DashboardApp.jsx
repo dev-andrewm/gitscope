@@ -9,8 +9,10 @@ import { insightRules, pageSizeOptions } from "./constants/dashboard.js";
 import { useProjectDetail } from "./hooks/useProjectDetail.js";
 import { useProjectFilters } from "./hooks/useProjectFilters.js";
 import { useProjectsDashboard } from "./hooks/useProjectsDashboard.js";
+import { useI18n } from "./i18n/i18n.jsx";
 
 export function DashboardApp({ user, onLogout }) {
+  const { t } = useI18n();
   const filters = useProjectFilters();
   const dashboard = useProjectsDashboard({
     queryParams: filters.queryParams,
@@ -33,27 +35,30 @@ export function DashboardApp({ user, onLogout }) {
 
     return [
       {
-        label: "Repositorios avaliados",
+        label: t("dashboard.stats.repositoriesLabel"),
         value: dashboard.stats.repositories_total,
-        note: "Base local pronta para virar ingestao real da API do GitHub.",
+        note: t("dashboard.stats.repositoriesNote"),
       },
       {
-        label: "Analisar esta semana",
+        label: t("dashboard.stats.priorityLabel"),
         value: dashboard.stats.high_priority_total,
-        note: "Projetos com sinais mais fortes de tracao, atividade e potencial comercial.",
+        note: t("dashboard.stats.priorityNote"),
       },
       {
-        label: "Radar de oportunidade",
+        label: t("dashboard.stats.opportunitiesLabel"),
         value: dashboard.stats.opportunities_total,
-        note: "Projetos menores, mas com aceleracao relevante para o tamanho atual.",
+        note: t("dashboard.stats.opportunitiesNote"),
       },
       {
-        label: "Media de score",
+        label: t("dashboard.stats.averageLabel"),
         value: dashboard.stats.average_score,
-        note: `${dashboard.stats.fastest_growing.full_name} lidera em crescimento recente com ${dashboard.stats.fastest_growing.growth_30d}% em 30 dias.`,
+        note: t("dashboard.stats.averageNote", {
+          project: dashboard.stats.fastest_growing.full_name,
+          growth: dashboard.stats.fastest_growing.growth_30d,
+        }),
       },
     ];
-  }, [dashboard.stats]);
+  }, [dashboard.stats, t]);
 
   return (
     <div className="app page-shell">
@@ -62,13 +67,15 @@ export function DashboardApp({ user, onLogout }) {
 
       <header className="app__topbar topbar">
         <div>
-          <p className="eyebrow">GitHub project radar</p>
+          <p className="eyebrow">{t("dashboard.topbar.eyebrow")}</p>
           <h1>GitScope</h1>
         </div>
         <div className="app__topbar-meta topbar-meta">
           <LanguageSelector className="language-selector--topbar" />
           <span className={`status-pill pill pill--status ${dashboard.freshness?.is_stale ? "is-stale pill--stale" : ""}`}>
-            {dashboard.freshness?.is_stale ? "Dados stale no banco" : "React + API local"}
+            {dashboard.freshness?.is_stale
+              ? t("dashboard.topbar.staleStatus")
+              : t("dashboard.topbar.freshStatus")}
           </span>
           <span className="status-pill pill auth-user-pill">{user?.email}</span>
           <button
@@ -76,14 +83,16 @@ export function DashboardApp({ user, onLogout }) {
             type="button"
             onClick={() => filters.setShowOnlyWatchlist((current) => !current)}
           >
-            {filters.showOnlyWatchlist ? "Ver radar completo" : "Ver watchlist"}
+            {filters.showOnlyWatchlist
+              ? t("dashboard.topbar.showAll")
+              : t("dashboard.topbar.showWatchlist")}
           </button>
           <button
             className="ghost-button button button--ghost"
             type="button"
             onClick={onLogout}
           >
-            Sair
+            {t("dashboard.topbar.logout")}
           </button>
         </div>
       </header>
@@ -91,25 +100,25 @@ export function DashboardApp({ user, onLogout }) {
       <main>
         <section className="hero hero--primary panel">
           <div className="hero__copy hero-copy">
-            <p className="eyebrow">Radar de projetos de IA</p>
-            <h2>Descubra projetos de IA promissores antes que eles fiquem obvios.</h2>
-            <p className="hero__text hero-text">
-              O dashboard agora prioriza apenas repositorios relacionados a IA,
-              organizando o radar em subcategorias como agentes, RAG, devtools e
-              infraestrutura.
-            </p>
+            <p className="eyebrow">{t("dashboard.hero.eyebrow")}</p>
+            <h2>{t("dashboard.hero.title")}</h2>
+            <p className="hero__text hero-text">{t("dashboard.hero.description")}</p>
           </div>
 
           <div className="hero__highlights hero-highlights">
             <article className="hero__highlight highlight-card">
-              <span className="hero__highlight-label highlight-label">Nicho atual</span>
-              <strong>Apenas projetos relacionados a IA</strong>
-              <p>Repositorios fora do escopo de IA saem do radar automaticamente.</p>
+              <span className="hero__highlight-label highlight-label">
+                {t("dashboard.hero.nicheLabel")}
+              </span>
+              <strong>{t("dashboard.hero.nicheTitle")}</strong>
+              <p>{t("dashboard.hero.nicheDescription")}</p>
             </article>
             <article className="hero__highlight highlight-card">
-              <span className="hero__highlight-label highlight-label">Subcategorias</span>
-              <strong>Agentes, RAG, devtools e infra</strong>
-              <p>O ranking agora tenta separar projetos de IA por tipo de solucao.</p>
+              <span className="hero__highlight-label highlight-label">
+                {t("dashboard.hero.categoriesLabel")}
+              </span>
+              <strong>{t("dashboard.hero.categoriesTitle")}</strong>
+              <p>{t("dashboard.hero.categoriesDescription")}</p>
             </article>
           </div>
         </section>
@@ -120,10 +129,15 @@ export function DashboardApp({ user, onLogout }) {
           ))}
         </section>
 
-        {dashboard.error ? <section className="banner banner--error error-banner">{dashboard.error}</section> : null}
+        {dashboard.error ? (
+          <section className="banner banner--error error-banner">
+            {t("dashboard.banners.loadError")}
+          </section>
+        ) : null}
         {dashboard.freshness?.is_stale ? (
           <section className="banner banner--warning warning-banner">
-            <strong>Radar em modo degradado.</strong> {dashboard.freshness.message}
+            <strong>{t("dashboard.banners.degradedTitle")}</strong>{" "}
+            {t("dashboard.banners.degradedMessage")}
           </section>
         ) : null}
 
@@ -174,57 +188,59 @@ export function DashboardApp({ user, onLogout }) {
         <section className="method workspace__method panel">
           <div className="section-heading section-head">
             <div>
-              <p className="eyebrow">Como o MVP pensa</p>
-              <h3>Pipeline resumido</h3>
+              <p className="eyebrow">{t("dashboard.method.eyebrow")}</p>
+              <h3>{t("dashboard.method.title")}</h3>
             </div>
           </div>
 
           <div className="pipeline pipeline-grid">
             <article className="pipeline__step pipeline-step">
               <span>1</span>
-              <h4>Coleta</h4>
-              <p>Busca repositorios por filtros basicos na API do GitHub.</p>
+              <h4>{t("dashboard.method.collectionTitle")}</h4>
+              <p>{t("dashboard.method.collectionDescription")}</p>
             </article>
             <article className="pipeline__step pipeline-step">
               <span>2</span>
-              <h4>Extracao</h4>
-              <p>Captura descricao, topicos, README, linguagem e atividade.</p>
+              <h4>{t("dashboard.method.extractionTitle")}</h4>
+              <p>{t("dashboard.method.extractionDescription")}</p>
             </article>
             <article className="pipeline__step pipeline-step">
               <span>3</span>
-              <h4>Classificacao</h4>
-              <p>Aplica regras por nicho com confianca e motivos rastreaveis.</p>
+              <h4>{t("dashboard.method.classificationTitle")}</h4>
+              <p>{t("dashboard.method.classificationDescription")}</p>
             </article>
             <article className="pipeline__step pipeline-step">
               <span>4</span>
-              <h4>Decisao</h4>
-              <p>Traduz sinais em score e insight acionavel para o time.</p>
+              <h4>{t("dashboard.method.decisionTitle")}</h4>
+              <p>{t("dashboard.method.decisionDescription")}</p>
             </article>
           </div>
 
           <div className="method__rules insight-rules">
             <div className="insight-rules__header">
-              <p className="eyebrow">Regra de decisao</p>
-              <h4>Como cada insight e definido</h4>
+              <p className="eyebrow">{t("dashboard.method.rulesEyebrow")}</p>
+              <h4>{t("dashboard.method.rulesTitle")}</h4>
             </div>
 
             <div className="insight-rules__table-wrap">
               <table className="insight-rules__table">
                 <thead>
                   <tr>
-                    <th>Insight</th>
-                    <th>Quando cai nessa faixa</th>
-                    <th>Leitura pratica</th>
+                    <th>{t("dashboard.method.insightHeader")}</th>
+                    <th>{t("dashboard.method.criteriaHeader")}</th>
+                    <th>{t("dashboard.method.summaryHeader")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {insightRules.map((rule) => (
                     <tr key={rule.insight}>
                       <td>
-                        <span className={`badge ${rule.tone}`}>{rule.insight}</span>
+                        <span className={`badge ${rule.tone}`}>
+                          {t(`dashboard.method.insights.${rule.tone}.label`)}
+                        </span>
                       </td>
-                      <td>{rule.criteria}</td>
-                      <td>{rule.summary}</td>
+                      <td>{t(`dashboard.method.insights.${rule.tone}.criteria`)}</td>
+                      <td>{t(`dashboard.method.insights.${rule.tone}.summary`)}</td>
                     </tr>
                   ))}
                 </tbody>
