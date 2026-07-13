@@ -11,6 +11,7 @@ import {
 } from "../lib/auth-crypto.js";
 import { sendLoginCode } from "../lib/email-client.js";
 import * as authRepository from "../repositories/postgres-auth-repository.js";
+import { serverT } from "../lib/i18n.js";
 
 export class AuthError extends Error {
   constructor(message, code = "AUTH_ERROR") {
@@ -36,7 +37,7 @@ export async function requestLoginCode(email, metadata = {}, options = {}) {
   const normalizedEmail = normalizeEmail(email);
 
   if (!isValidEmail(normalizedEmail)) {
-    throw new AuthError("Informe um email valido para continuar.", "INVALID_EMAIL");
+    throw new AuthError(serverT(metadata.locale, "errors.invalidEmail"), "INVALID_EMAIL");
   }
 
   const code = options.code || generateLoginCode();
@@ -53,6 +54,7 @@ export async function requestLoginCode(email, metadata = {}, options = {}) {
     email: normalizedEmail,
     code,
     expiresAt: expiresAt.toISOString(),
+    locale: metadata.locale,
   });
 
   return {
@@ -67,24 +69,27 @@ export async function verifyLoginCode(email, code, metadata = {}, options = {}) 
   const normalizedCode = normalizeCode(code);
 
   if (!isValidEmail(normalizedEmail) || normalizedCode.length !== 6) {
-    throw new AuthError("Codigo invalido ou expirado.", "INVALID_CODE");
+    throw new AuthError(serverT(metadata.locale, "errors.invalidCode"), "INVALID_CODE");
   }
 
   const loginCode = await authRepository.getActiveLoginCode(normalizedEmail);
 
   if (!loginCode) {
-    throw new AuthError("Codigo invalido ou expirado.", "INVALID_CODE");
+    throw new AuthError(serverT(metadata.locale, "errors.invalidCode"), "INVALID_CODE");
   }
 
   const now = options.now?.() || Date.now();
   if (new Date(loginCode.expires_at).getTime() <= now) {
     await authRepository.consumeLoginCode(loginCode.id);
-    throw new AuthError("Codigo invalido ou expirado.", "EXPIRED_CODE");
+    throw new AuthError(serverT(metadata.locale, "errors.invalidCode"), "EXPIRED_CODE");
   }
 
   if (Number(loginCode.attempts) >= AUTH_MAX_CODE_ATTEMPTS) {
     await authRepository.consumeLoginCode(loginCode.id);
-    throw new AuthError("Muitas tentativas. Solicite um novo codigo.", "TOO_MANY_ATTEMPTS");
+    throw new AuthError(
+      serverT(metadata.locale, "errors.tooManyAttempts"),
+      "TOO_MANY_ATTEMPTS"
+    );
   }
 
   const nextAttempts = await authRepository.incrementLoginCodeAttempts(loginCode.id);
@@ -93,10 +98,13 @@ export async function verifyLoginCode(email, code, metadata = {}, options = {}) 
   if (!matches) {
     if (nextAttempts >= AUTH_MAX_CODE_ATTEMPTS) {
       await authRepository.consumeLoginCode(loginCode.id);
-      throw new AuthError("Muitas tentativas. Solicite um novo codigo.", "TOO_MANY_ATTEMPTS");
+      throw new AuthError(
+        serverT(metadata.locale, "errors.tooManyAttempts"),
+        "TOO_MANY_ATTEMPTS"
+      );
     }
 
-    throw new AuthError("Codigo invalido ou expirado.", "INVALID_CODE");
+    throw new AuthError(serverT(metadata.locale, "errors.invalidCode"), "INVALID_CODE");
   }
 
   await authRepository.consumeLoginCode(loginCode.id);

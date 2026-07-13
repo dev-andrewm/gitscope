@@ -1,5 +1,6 @@
 import { readCookie } from "../lib/session-cookie.js";
 import * as authService from "../services/auth-service.js";
+import { serverT } from "../lib/i18n.js";
 
 export async function requireAuth(request, response, next) {
   try {
@@ -7,7 +8,7 @@ export async function requireAuth(request, response, next) {
 
     if (!session.authenticated) {
       response.status(401).json({
-        error: "Authentication required",
+        error: serverT(request.locale, "errors.authenticationRequired"),
       });
       return;
     }

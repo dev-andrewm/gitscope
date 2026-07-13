@@ -1,3 +1,5 @@
+import { serverT } from "../lib/i18n.js";
+
 const buckets = new Map();
 
 export function createRateLimit({ windowMs, max, keyPrefix, keyGenerator }) {
@@ -20,7 +22,7 @@ export function createRateLimit({ windowMs, max, keyPrefix, keyGenerator }) {
     if (bucket.count > max) {
       response.setHeader("Retry-After", String(Math.ceil((bucket.resetAt - now) / 1000)));
       response.status(429).json({
-        error: "Muitas requisicoes. Tente novamente em instantes.",
+        error: serverT(request.locale, "errors.rateLimited"),
       });
       return;
     }

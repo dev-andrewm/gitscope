@@ -28,13 +28,16 @@ describe("protected HTTP routes", () => {
   ])("returns 401 for unauthenticated %s %s", async (method, path) => {
     const response = await fetch(`${baseUrl}${path}`, {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Accept-Language": "en",
+      },
       body: method === "POST" ? JSON.stringify({ project_id: "example" }) : undefined,
     });
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({
-      error: "Authentication required",
+      error: "Authentication required.",
     });
   });
 });

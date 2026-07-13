@@ -28,7 +28,7 @@ describe("rate limit middleware", () => {
     expect(next).toHaveBeenCalledTimes(1);
     expect(secondResponse.statusCode).toBe(429);
     expect(secondResponse.payload).toEqual({
-      error: "Muitas requisicoes. Tente novamente em instantes.",
+      error: "Muitas requisições. Tente novamente em instantes.",
     });
   });
 });

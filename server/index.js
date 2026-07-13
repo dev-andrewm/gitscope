@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDatabaseConfigured, NODE_ENV } from "./lib/config.js";
 import { logger } from "./lib/logger.js";
+import { resolveRequestLocale, serverT } from "./lib/i18n.js";
 import { clearSessionCookie, readCookie, setSessionCookie } from "./lib/session-cookie.js";
 import { requireAuth } from "./middleware/require-auth.js";
 import { createRateLimit, getRequestIp } from "./middleware/rate-limit.js";
@@ -52,6 +53,7 @@ export function createApp() {
   const app = express();
 
   app.use(express.json());
+  app.use(resolveRequestLocale);
   app.use(globalRateLimit);
   app.use(validateOrigin);
 
@@ -113,7 +115,13 @@ export function createApp() {
     authenticatedRateLimit,
     validateProjectFilters,
     asyncHandler(async (request, response) => {
-      response.json(await projectsService.listProjects(request.query, request.user.email));
+      response.json(
+        await projectsService.listProjects(
+          request.query,
+          request.user.email,
+          request.locale
+        )
+      );
     })
   );
 
@@ -124,11 +132,12 @@ export function createApp() {
     asyncHandler(async (request, response) => {
       const project = await projectsService.getProjectById(
         request.params.id,
-        request.user.email
+        request.user.email,
+        request.locale
       );
 
       if (!project) {
-        response.status(404).json({ error: "Project not found" });
+        response.status(404).json({ error: serverT(request.locale, "errors.projectNotFound") });
         return;
       }
 
@@ -141,7 +150,7 @@ export function createApp() {
     requireAuth,
     authenticatedRateLimit,
     asyncHandler(async (request, response) => {
-      response.json(await projectsService.getStats(request.user.email));
+      response.json(await projectsService.getStats(request.user.email, request.locale));
     })
   );
 
@@ -163,7 +172,9 @@ export function createApp() {
       const projectId = request.body?.project_id;
 
       if (!projectId) {
-        response.status(400).json({ error: "project_id is required" });
+        response.status(400).json({
+          error: serverT(request.locale, "errors.projectIdRequired"),
+        });
         return;
       }
 
@@ -172,7 +183,7 @@ export function createApp() {
         request.user.email
       );
       if (!result) {
-        response.status(404).json({ error: "Project not found" });
+        response.status(404).json({ error: serverT(request.locale, "errors.projectNotFound") });
         return;
       }
 
@@ -202,7 +213,7 @@ export function createApp() {
     });
   }
 
-  app.use((error, _request, response, _next) => {
+  app.use((error, request, response, _next) => {
     if (error instanceof authService.AuthError) {
       response.status(400).json({
         error: error.message,
@@ -213,7 +224,7 @@ export function createApp() {
 
     logger.error("api.request_failed", { error });
     response.status(503).json({
-      error: "Servico temporariamente indisponivel.",
+      error: serverT(request.locale, "errors.serviceUnavailable"),
     });
   });
 
@@ -230,6 +241,7 @@ function getRequestMetadata(request) {
   return {
     requestIp: request.ip || request.socket?.remoteAddress || "",
     userAgent: request.get("user-agent") || "",
+    locale: request.locale,
   };
 }
 

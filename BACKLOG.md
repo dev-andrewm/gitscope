@@ -731,6 +731,43 @@ Conclusão:
 - valores canônicos permanecem intactos nas consultas à API
 - testes cobrem paridade, taxonomias, interpolação e formatação regional
 
+## Bloco 22: Internacionalização do Backend e Emails
+
+Status: `Done`
+
+Objetivo:
+
+- manter o idioma selecionado também nas respostas da API e no fluxo de acesso por email
+
+Tarefas:
+
+103. Enviar o idioma ativo ao backend pelo cabeçalho `Accept-Language`.
+104. Normalizar português, inglês e espanhol em middleware próprio.
+105. Traduzir erros de autenticação, validação, filtros e limites de uso.
+106. Traduzir assunto, conteúdo e expiração do email de código temporário.
+107. Localizar textos analíticos controlados dos projetos e indicadores de atualização.
+108. Preservar categoria e insight canônicos usados pelos filtros.
+109. Manter descrição e README externos no idioma original do GitHub.
+110. Adicionar testes unitários e de integração para o contrato localizado.
+
+Entregáveis:
+
+- backend e emails localizados em português, inglês e espanhol
+
+Critério de saída:
+
+- idioma ativo acompanha as requisições e determina mensagens da API, email e análise controlada sem alterar os valores canônicos
+
+Conclusão:
+
+- frontend passou a propagar o idioma ativo em todas as requisições
+- middleware centraliza a normalização e o catálogo de mensagens do servidor
+- autenticação, limites, validações e indisponibilidade possuem respostas localizadas
+- emails de login possuem assunto, instruções e expiração no idioma solicitado
+- razões, sinais, riscos, notas de insight e atualização dos projetos são localizados
+- dados externos do GitHub e taxonomias canônicas permanecem intactos
+- testes cobrem locale, email, conteúdo analítico e cabeçalho HTTP
+
 ## Ordem Recomendada
 
 1. Bloco 1
@@ -754,6 +791,7 @@ Conclusão:
 19. Bloco 19
 20. Bloco 20
 21. Bloco 21
+22. Bloco 22
 
 ## Lote Inicial Recomendado
 

@@ -1,3 +1,5 @@
+import { serverT } from "../lib/i18n.js";
+
 const ALLOWED_PROJECT_FILTERS = new Set([
   "category",
   "language",
@@ -17,7 +19,9 @@ export function validateProjectFilters(request, response, next) {
 
   if (unknownFilters.length) {
     response.status(400).json({
-      error: `Filtro desconhecido: ${unknownFilters[0]}`,
+      error: serverT(request.locale, "errors.unknownFilter", {
+        filter: unknownFilters[0],
+      }),
     });
     return;
   }
@@ -25,7 +29,7 @@ export function validateProjectFilters(request, response, next) {
   const search = String(request.query.search || "");
   if (search.length > 80) {
     response.status(400).json({
-      error: "Busca deve ter no maximo 80 caracteres.",
+      error: serverT(request.locale, "errors.searchTooLong"),
     });
     return;
   }
@@ -33,7 +37,7 @@ export function validateProjectFilters(request, response, next) {
   const page = Number(request.query.page || 1);
   if (!Number.isFinite(page) || page < 1 || page > 100) {
     response.status(400).json({
-      error: "Pagina deve estar entre 1 e 100.",
+      error: serverT(request.locale, "errors.pageRange"),
     });
     return;
   }
@@ -41,7 +45,7 @@ export function validateProjectFilters(request, response, next) {
   const pageSize = Number(request.query.page_size || 20);
   if (!Number.isFinite(pageSize) || pageSize < 1 || pageSize > 50) {
     response.status(400).json({
-      error: "Itens por pagina deve estar entre 1 e 50.",
+      error: serverT(request.locale, "errors.pageSizeRange"),
     });
     return;
   }
@@ -49,7 +53,7 @@ export function validateProjectFilters(request, response, next) {
   const languages = normalizeFilterList(request.query.language);
   if (languages.length > 10) {
     response.status(400).json({
-      error: "Selecione no maximo 10 linguagens por busca.",
+      error: serverT(request.locale, "errors.languageLimit"),
     });
     return;
   }

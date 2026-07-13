@@ -113,6 +113,25 @@ describe("api client", () => {
     expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/watchlist", expect.any(Object));
   });
 
+  test("sends the selected locale to the backend", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(mockJsonResponse({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("localStorage", {
+      getItem: vi.fn().mockReturnValue("es"),
+    });
+
+    await fetchStats();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/stats",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          "Accept-Language": "es",
+        }),
+      })
+    );
+  });
+
   test("uses the expected auth endpoints and includes cookies", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       mockJsonResponse({

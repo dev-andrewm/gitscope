@@ -14,11 +14,11 @@ describe("requireAuth middleware", () => {
     const response = createResponse();
     const next = vi.fn();
 
-    await requireAuth({ headers: {} }, response, next);
+    await requireAuth({ headers: {}, locale: "en" }, response, next);
 
     expect(response.statusCode).toBe(401);
     expect(response.payload).toEqual({
-      error: "Authentication required",
+      error: "Authentication required.",
     });
     expect(next).not.toHaveBeenCalled();
   });

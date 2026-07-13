@@ -1,5 +1,7 @@
 // @ts-check
 
+import { defaultLocale, localeStorageKey } from "../i18n/locales.js";
+
 /**
  * @typedef {Object} DeliveryMetadata
  * @property {"cache>repository"} strategy
@@ -120,6 +122,7 @@ async function request(path, options = {}) {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        "Accept-Language": getClientLocale(),
         ...(options.headers || {}),
       },
       ...options,
@@ -155,6 +158,14 @@ async function request(path, options = {}) {
   }
 
   return response.json();
+}
+
+function getClientLocale() {
+  if (typeof localStorage === "undefined") {
+    return defaultLocale;
+  }
+
+  return localStorage.getItem(localeStorageKey) || defaultLocale;
 }
 
 function getFallbackErrorMessage(path, status) {

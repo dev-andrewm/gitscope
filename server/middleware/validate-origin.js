@@ -1,4 +1,5 @@
 import { APP_ORIGIN, NODE_ENV } from "../lib/config.js";
+import { serverT } from "../lib/i18n.js";
 
 export function validateOrigin(request, response, next) {
   if (!["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
@@ -25,7 +26,7 @@ export function validateOrigin(request, response, next) {
   }
 
   response.status(403).json({
-    error: "Origem da requisicao nao permitida.",
+    error: serverT(request.locale, "errors.originNotAllowed"),
   });
 }
 
