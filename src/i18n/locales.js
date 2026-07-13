@@ -47,8 +47,16 @@ export const dictionaries = {
     dashboard: {
       topbar: {
         eyebrow: "Radar de projetos do GitHub",
-        freshStatus: "React + API local",
-        staleStatus: "Dados desatualizados no banco",
+        sync: {
+          freshToday: "Atualizado hoje às {time}",
+          freshAt: "Atualizado em {date}",
+          staleToday: "Desatualizado · última atualização hoje às {time}",
+          staleAt: "Desatualizado · última atualização em {date}",
+          running: "Sincronização em andamento",
+          sample: "Dados de demonstração",
+          unavailable: "Horário de sincronização indisponível",
+          details: "Última sincronização disponível: {date}",
+        },
         showAll: "Ver radar completo",
         showWatchlist: "Ver watchlist",
         logout: "Sair",
@@ -272,8 +280,16 @@ export const dictionaries = {
     dashboard: {
       topbar: {
         eyebrow: "GitHub project radar",
-        freshStatus: "React + local API",
-        staleStatus: "Outdated database data",
+        sync: {
+          freshToday: "Updated today at {time}",
+          freshAt: "Updated on {date}",
+          staleToday: "Outdated · last update today at {time}",
+          staleAt: "Outdated · last update on {date}",
+          running: "Synchronization in progress",
+          sample: "Demo data",
+          unavailable: "Synchronization time unavailable",
+          details: "Latest available synchronization: {date}",
+        },
         showAll: "View full radar",
         showWatchlist: "View watchlist",
         logout: "Sign out",
@@ -495,8 +511,16 @@ export const dictionaries = {
     dashboard: {
       topbar: {
         eyebrow: "Radar de proyectos de GitHub",
-        freshStatus: "React + API local",
-        staleStatus: "Datos desactualizados en la base",
+        sync: {
+          freshToday: "Actualizado hoy a las {time}",
+          freshAt: "Actualizado el {date}",
+          staleToday: "Desactualizado · última actualización hoy a las {time}",
+          staleAt: "Desactualizado · última actualización el {date}",
+          running: "Sincronización en curso",
+          sample: "Datos de demostración",
+          unavailable: "Hora de sincronización no disponible",
+          details: "Última sincronización disponible: {date}",
+        },
         showAll: "Ver radar completo",
         showWatchlist: "Ver watchlist",
         logout: "Salir",

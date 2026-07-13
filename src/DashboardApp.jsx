@@ -5,6 +5,7 @@ import { SearchBar } from "./components/layout/SearchBar.jsx";
 import { DetailPanel } from "./components/projects/DetailPanel.jsx";
 import { ProjectsBoard } from "./components/projects/ProjectsBoard.jsx";
 import { StatCard } from "./components/stats/StatCard.jsx";
+import { SyncStatus } from "./components/status/SyncStatus.jsx";
 import { insightRules, pageSizeOptions } from "./constants/dashboard.js";
 import { useProjectDetail } from "./hooks/useProjectDetail.js";
 import { useProjectFilters } from "./hooks/useProjectFilters.js";
@@ -73,11 +74,7 @@ export function DashboardApp({ user, onLogout }) {
         </div>
         <div className="app__topbar-meta topbar-meta">
           <LanguageSelector className="language-selector--topbar" />
-          <span className={`status-pill pill pill--status ${dashboard.freshness?.is_stale ? "is-stale pill--stale" : ""}`}>
-            {dashboard.freshness?.is_stale
-              ? t("dashboard.topbar.staleStatus")
-              : t("dashboard.topbar.freshStatus")}
-          </span>
+          <SyncStatus freshness={dashboard.freshness} />
           <span className="status-pill pill auth-user-pill">{user?.email}</span>
           <button
             className="ghost-button button button--ghost"
