@@ -768,6 +768,42 @@ Conclusão:
 - dados externos do GitHub e taxonomias canônicas permanecem intactos
 - testes cobrem locale, email, conteúdo analítico e cabeçalho HTTP
 
+## Bloco 23: Fechamento de Qualidade da Internacionalização
+
+Status: `Done`
+
+Objetivo:
+
+- concluir a experiência multilíngue com preferência inicial, metadados e resiliência no navegador
+
+Tarefas:
+
+111. Detectar o idioma preferido do navegador na primeira visita.
+112. Manter a preferência salva como prioridade nas visitas seguintes.
+113. Normalizar variantes regionais como `en-US` e `es-MX`.
+114. Sincronizar idioma, título e descrição do documento.
+115. Identificar o idioma de cada opção no seletor para tecnologias assistivas.
+116. Manter o app funcional quando o armazenamento do navegador estiver restrito.
+117. Adicionar testes de prioridade, fallback, metadados e persistência.
+
+Entregáveis:
+
+- experiência multilíngue consistente desde a primeira visita e resiliente a restrições do navegador
+
+Critério de saída:
+
+- preferência salva ou idioma do navegador define a experiência, metadados acompanham a seleção e testes/build passam
+
+Conclusão:
+
+- primeira visita agora respeita português, inglês ou espanhol configurado no navegador
+- preferência escolhida e salva continua tendo prioridade
+- variantes regionais são convertidas para um idioma suportado
+- atributo `lang`, título e descrição da página acompanham o idioma ativo
+- opções do seletor declaram seu próprio idioma
+- falhas de acesso ao `localStorage` não interrompem a aplicação nem as requisições
+- testes cobrem resolução de preferência e sincronização do ambiente
+
 ## Ordem Recomendada
 
 1. Bloco 1
@@ -792,6 +828,7 @@ Conclusão:
 20. Bloco 20
 21. Bloco 21
 22. Bloco 22
+23. Bloco 23
 
 ## Lote Inicial Recomendado
 

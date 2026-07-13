@@ -165,7 +165,11 @@ function getClientLocale() {
     return defaultLocale;
   }
 
-  return localStorage.getItem(localeStorageKey) || defaultLocale;
+  try {
+    return localStorage.getItem(localeStorageKey) || defaultLocale;
+  } catch {
+    return defaultLocale;
+  }
 }
 
 function getFallbackErrorMessage(path, status) {

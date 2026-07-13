@@ -12,8 +12,7 @@ export function I18nProvider({ children }) {
   const [locale, setLocaleState] = useState(getInitialLocale);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
-    localStorage.setItem(localeStorageKey, locale);
+    applyLocaleToEnvironment(locale);
   }, [locale]);
 
   const value = useMemo(
@@ -58,15 +57,78 @@ export function translate(locale, key, params = {}) {
 }
 
 export function normalizeLocale(locale) {
-  return supportedLocales.includes(locale) ? locale : defaultLocale;
+  return findSupportedLocale(locale) || defaultLocale;
+}
+
+export function resolveInitialLocale(storedLocale, browserLocales = []) {
+  const storedPreference = findSupportedLocale(storedLocale);
+  if (storedPreference) {
+    return storedPreference;
+  }
+
+  for (const browserLocale of browserLocales) {
+    const supportedLocale = findSupportedLocale(browserLocale);
+    if (supportedLocale) {
+      return supportedLocale;
+    }
+  }
+
+  return defaultLocale;
+}
+
+export function applyLocaleToEnvironment(locale, environment = {}) {
+  const normalizedLocale = normalizeLocale(locale);
+  const documentRef = environment.documentRef
+    ?? (typeof document === "undefined" ? null : document);
+  const storage = environment.storage
+    ?? (typeof localStorage === "undefined" ? null : localStorage);
+
+  if (documentRef) {
+    documentRef.documentElement.lang = normalizedLocale;
+    documentRef.title = translate(normalizedLocale, "common.pageTitle");
+
+    const description = documentRef.querySelector?.('meta[name="description"]');
+    description?.setAttribute(
+      "content",
+      translate(normalizedLocale, "common.pageDescription")
+    );
+  }
+
+  try {
+    storage?.setItem(localeStorageKey, normalizedLocale);
+  } catch {
+    // Language selection must keep working when browser storage is restricted.
+  }
 }
 
 function getInitialLocale() {
-  if (typeof localStorage === "undefined") {
-    return defaultLocale;
+  let storedLocale = null;
+
+  try {
+    storedLocale = typeof localStorage === "undefined"
+      ? null
+      : localStorage.getItem(localeStorageKey);
+  } catch {
+    storedLocale = null;
   }
 
-  return normalizeLocale(localStorage.getItem(localeStorageKey));
+  const browserLocales = typeof navigator === "undefined"
+    ? []
+    : [...(navigator.languages || []), navigator.language].filter(Boolean);
+
+  return resolveInitialLocale(storedLocale, browserLocales);
+}
+
+function findSupportedLocale(locale) {
+  const requestedLocale = String(locale || "").trim();
+  if (supportedLocales.includes(requestedLocale)) {
+    return requestedLocale;
+  }
+
+  const requestedLanguage = requestedLocale.toLowerCase().split("-")[0];
+  return supportedLocales.find(
+    (supportedLocale) => supportedLocale.toLowerCase().split("-")[0] === requestedLanguage
+  );
 }
 
 function getNestedValue(source, key) {

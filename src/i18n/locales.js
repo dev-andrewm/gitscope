@@ -13,6 +13,9 @@ export const dictionaries = {
     common: {
       language: "Idioma",
       languages: localeLabels,
+      pageTitle: "GitScope | Radar de projetos de IA",
+      pageDescription:
+        "Descubra e acompanhe projetos de inteligência artificial em crescimento no GitHub.",
     },
     auth: {
       protectedAccess: "Acesso protegido",
@@ -235,6 +238,9 @@ export const dictionaries = {
     common: {
       language: "Language",
       languages: localeLabels,
+      pageTitle: "GitScope | AI project radar",
+      pageDescription:
+        "Discover and track growing artificial intelligence projects on GitHub.",
     },
     auth: {
       protectedAccess: "Protected access",
@@ -455,6 +461,9 @@ export const dictionaries = {
     common: {
       language: "Idioma",
       languages: localeLabels,
+      pageTitle: "GitScope | Radar de proyectos de IA",
+      pageDescription:
+        "Descubre y sigue proyectos de inteligencia artificial en crecimiento en GitHub.",
     },
     auth: {
       protectedAccess: "Acceso protegido",

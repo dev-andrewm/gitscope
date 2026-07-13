@@ -13,7 +13,7 @@ export function LanguageSelector({ className = "" }) {
         onChange={(event) => setLocale(event.target.value)}
       >
         {supportedLocales.map((supportedLocale) => (
-          <option key={supportedLocale} value={supportedLocale}>
+          <option key={supportedLocale} value={supportedLocale} lang={supportedLocale}>
             {localeLabels[supportedLocale]}
           </option>
         ))}

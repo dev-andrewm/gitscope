@@ -1,4 +1,9 @@
-import { normalizeLocale, translate } from "../../src/i18n/i18n.jsx";
+import {
+  applyLocaleToEnvironment,
+  normalizeLocale,
+  resolveInitialLocale,
+  translate,
+} from "../../src/i18n/i18n.jsx";
 import { getAuthErrorTranslationKey } from "../../src/i18n/auth-errors.js";
 import { dictionaries, supportedLocales } from "../../src/i18n/locales.js";
 import {
@@ -12,6 +17,54 @@ describe("i18n", () => {
     expect(normalizeLocale("fr")).toBe("pt-BR");
     expect(normalizeLocale(null)).toBe("pt-BR");
     expect(normalizeLocale("en")).toBe("en");
+    expect(normalizeLocale("en-US")).toBe("en");
+    expect(normalizeLocale("es-MX")).toBe("es");
+  });
+
+  test("resolves stored and browser language preferences in priority order", () => {
+    expect(resolveInitialLocale("es", ["en-US"])).toBe("es");
+    expect(resolveInitialLocale(null, ["fr-FR", "en-US"])).toBe("en");
+    expect(resolveInitialLocale("unsupported", ["es-ES"])).toBe("es");
+    expect(resolveInitialLocale(null, ["fr-FR"])).toBe("pt-BR");
+  });
+
+  test("synchronizes document metadata and safely persists the locale", () => {
+    const description = { setAttribute: vi.fn() };
+    const documentRef = {
+      documentElement: { lang: "pt-BR" },
+      title: "",
+      querySelector: vi.fn().mockReturnValue(description),
+    };
+    const storage = { setItem: vi.fn() };
+
+    applyLocaleToEnvironment("en-US", { documentRef, storage });
+
+    expect(documentRef.documentElement.lang).toBe("en");
+    expect(documentRef.title).toBe("GitScope | AI project radar");
+    expect(description.setAttribute).toHaveBeenCalledWith(
+      "content",
+      "Discover and track growing artificial intelligence projects on GitHub."
+    );
+    expect(storage.setItem).toHaveBeenCalledWith("gitscope.locale", "en");
+  });
+
+  test("keeps locale synchronization working when browser storage is blocked", () => {
+    const documentRef = {
+      documentElement: { lang: "pt-BR" },
+      title: "",
+      querySelector: vi.fn().mockReturnValue(null),
+    };
+    const storage = {
+      setItem() {
+        throw new Error("storage blocked");
+      },
+    };
+
+    expect(() =>
+      applyLocaleToEnvironment("es", { documentRef, storage })
+    ).not.toThrow();
+    expect(documentRef.documentElement.lang).toBe("es");
+    expect(documentRef.title).toBe("GitScope | Radar de proyectos de IA");
   });
 
   test("translates shared labels for supported locales", () => {
