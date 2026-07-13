@@ -562,7 +562,7 @@ Conclusão:
 
 ## Bloco 17: Testes, Validação e Fechamento do Login Obrigatório
 
-Status: `Pending`
+Status: `Done`
 
 Objetivo:
 
@@ -584,6 +584,15 @@ Entregáveis:
 Critério de saída:
 
 - `npm test -- --run`, `npm run build` e validação manual do login passam
+
+Conclusão:
+
+- testes de autenticação cobrem OTP válido, inválido, expirado e já consumido
+- sessões válidas, expiradas e revogadas por logout estão cobertas
+- todas as rotas de projetos, stats e watchlist retornam `401` sem sessão
+- watchlists permanecem isoladas pelo email autenticado
+- o cliente mantém cookies, preserva erros HTTP e retorna ao login ao receber `401`
+- tela de login validada visualmente em desktop e no breakpoint mobile
 
 ## Bloco 18: Fundação de Internacionalização no Frontend
 

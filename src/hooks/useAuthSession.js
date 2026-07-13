@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  authUnauthorizedEvent,
   fetchAuthSession,
   logoutSession,
   requestLoginCode,
@@ -48,6 +49,20 @@ export function useAuthSession() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      setSession({
+        status: "anonymous",
+        user: null,
+        expiresAt: "",
+        error: null,
+      });
+    }
+
+    window.addEventListener(authUnauthorizedEvent, handleUnauthorized);
+    return () => window.removeEventListener(authUnauthorizedEvent, handleUnauthorized);
   }, []);
 
   const sendCode = useCallback(async (email) => {

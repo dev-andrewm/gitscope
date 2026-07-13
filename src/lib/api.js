@@ -101,6 +101,8 @@
  * @param {RequestInit} [options]
  * @returns {Promise<T>}
  */
+export const authUnauthorizedEvent = "gitscope:auth-unauthorized";
+
 export class ApiError extends Error {
   constructor(message, { code = "", status = 0 } = {}) {
     super(message);
@@ -133,6 +135,15 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
+
+    if (
+      response.status === 401 &&
+      !path.startsWith("/api/auth") &&
+      typeof window !== "undefined"
+    ) {
+      window.dispatchEvent(new Event(authUnauthorizedEvent));
+    }
+
     throw new ApiError(payload.error || getFallbackErrorMessage(path, response.status), {
       code:
         payload.code ||

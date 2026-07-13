@@ -1,5 +1,6 @@
 import {
   addWatchlistItem,
+  authUnauthorizedEvent,
   fetchAuthSession,
   fetchProject,
   fetchProjects,
@@ -225,6 +226,23 @@ describe("api client", () => {
       code: "INVALID_CODE",
       status: 400,
     });
+  });
+
+  test("notifies the app when an authenticated product request returns 401", async () => {
+    const dispatchEvent = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockJsonResponse(
+        { error: "Authentication required" },
+        { ok: false, status: 401 }
+      )
+    );
+
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("window", { dispatchEvent });
+
+    await expect(fetchProjects({ page: 1 })).rejects.toMatchObject({ status: 401 });
+    expect(dispatchEvent).toHaveBeenCalledTimes(1);
+    expect(dispatchEvent.mock.calls[0][0].type).toBe(authUnauthorizedEvent);
   });
 
   test("throws a fallback error when a failed request has no error payload", async () => {
