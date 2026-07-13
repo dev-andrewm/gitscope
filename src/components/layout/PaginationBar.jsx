@@ -1,3 +1,5 @@
+import { useI18n } from "../../i18n/i18n.jsx";
+
 export function PaginationBar({
   page,
   totalPages,
@@ -8,10 +10,12 @@ export function PaginationBar({
   onPageSizeChange,
   position,
 }) {
+  const { t } = useI18n();
+
   return (
     <div className={`pagination-bar pagination pagination-bar--${position}`}>
       <label className="pagination-size">
-        <span>Por pagina</span>
+        <span>{t("projects.pagination.perPage")}</span>
         <select
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
@@ -30,10 +34,10 @@ export function PaginationBar({
         onClick={() => onPageChange(Math.max(1, page - 1))}
         disabled={page === 1 || isLoading}
       >
-        Anterior
+        {t("projects.pagination.previous")}
       </button>
       <span className="pagination-status">
-        Pagina {page} de {totalPages}
+        {t("projects.pagination.status", { page, totalPages })}
       </span>
       <button
         className="ghost-button button button--ghost"
@@ -41,7 +45,7 @@ export function PaginationBar({
         onClick={() => onPageChange(Math.min(totalPages, page + 1))}
         disabled={page === totalPages || isLoading}
       >
-        Proxima
+        {t("projects.pagination.next")}
       </button>
     </div>
   );

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useI18n } from "../i18n/i18n.jsx";
+import { localizeInsight } from "../i18n/project-labels.js";
 
 const INITIAL_AVAILABLE_FILTERS = {
   categories: [],
@@ -94,6 +96,7 @@ export function buildLanguageOptions({
  * }} options
  */
 export function useProjectFilters(options = {}) {
+  const { t } = useI18n();
   const normalizedOptions = options || {};
   const {
     initialSearch = "",
@@ -149,8 +152,8 @@ export function useProjectFilters(options = {}) {
     if (insight !== "all") {
       items.push({
         key: "insight",
-        label: "Insight",
-        value: insight,
+        label: t("projects.filters.insight"),
+        value: localizeInsight(t, insight),
         onClear: () => setInsight("all"),
       });
     }
@@ -158,7 +161,7 @@ export function useProjectFilters(options = {}) {
     if (minScore > 55) {
       items.push({
         key: "min-score",
-        label: "Score",
+        label: t("projects.filters.score"),
         value: `>= ${minScore}`,
         onClear: () => setMinScore(55),
       });
@@ -167,8 +170,8 @@ export function useProjectFilters(options = {}) {
     if (showOnlyWatchlist) {
       items.push({
         key: "watchlist",
-        label: "Modo",
-        value: "Somente watchlist",
+        label: t("projects.filters.mode"),
+        value: t("projects.filters.watchlistOnly"),
         onClear: () => setShowOnlyWatchlist(false),
       });
     }
@@ -176,7 +179,7 @@ export function useProjectFilters(options = {}) {
     selectedLanguages.forEach((language) => {
       items.push({
         key: `language-${language}`,
-        label: "Linguagem",
+        label: t("projects.filters.language"),
         value: language,
         onClear: () =>
           setSelectedLanguages((current) => current.filter((item) => item !== language)),
@@ -184,7 +187,7 @@ export function useProjectFilters(options = {}) {
     });
 
     return items;
-  }, [insight, minScore, selectedLanguages, showOnlyWatchlist]);
+  }, [insight, minScore, selectedLanguages, showOnlyWatchlist, t]);
 
   const queryParams = useMemo(
     () => ({

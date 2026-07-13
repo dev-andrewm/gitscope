@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "../../i18n/i18n.jsx";
+import { localizeCategory } from "../../i18n/project-labels.js";
 
 export function CategoryFilterMenu({ options, selectedValue, onSelect }) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -32,12 +35,15 @@ export function CategoryFilterMenu({ options, selectedValue, onSelect }) {
 
   const selectedLabel =
     selectedValue === "all"
-      ? "Todas as categorias"
-      : options.find((option) => option === selectedValue) || selectedValue;
+      ? t("projects.search.allCategories")
+      : localizeCategory(
+          t,
+          options.find((option) => option === selectedValue) || selectedValue
+        );
 
   return (
     <div className="control-group">
-      <label htmlFor="category-filter-trigger">Categoria</label>
+      <label htmlFor="category-filter-trigger">{t("projects.search.category")}</label>
       <div className="filter-menu" ref={menuRef}>
         <button
           id="category-filter-trigger"
@@ -57,7 +63,10 @@ export function CategoryFilterMenu({ options, selectedValue, onSelect }) {
           <div className="filter-menu__panel" role="listbox" aria-labelledby="category-filter-trigger">
             {options.map((option) => {
               const isSelected = option === selectedValue;
-              const optionLabel = option === "all" ? "Todas as categorias" : option;
+              const optionLabel =
+                option === "all"
+                  ? t("projects.search.allCategories")
+                  : localizeCategory(t, option);
 
               return (
                 <button

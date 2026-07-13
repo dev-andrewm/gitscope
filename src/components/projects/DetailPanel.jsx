@@ -1,4 +1,6 @@
 import { formatCompact } from "../../utils/formatters.js";
+import { useI18n } from "../../i18n/i18n.jsx";
+import { localizeCategory, localizeInsight } from "../../i18n/project-labels.js";
 
 export function DetailPanel({
   project,
@@ -7,10 +9,12 @@ export function DetailPanel({
   isWatchlistPending,
   pendingProjectId,
 }) {
+  const { locale, t } = useI18n();
+
   if (!project) {
     return (
       <div className="detail__content detail-content empty-state">
-        Escolha um projeto na lista para ver score, sinais detectados e acao sugerida.
+        {t("projects.detail.chooseProject")}
       </div>
     );
   }
@@ -22,20 +26,26 @@ export function DetailPanel({
       <section className="detail__block detail-block">
         <div className="detail__headline detail-headline">
           <div>
-            <p className="eyebrow">{project.category}</p>
+            <p className="eyebrow">{localizeCategory(t, project.category)}</p>
             <h3>{project.repo_name}</h3>
             <p className="detail__summary detail-summary">{project.description}</p>
           </div>
-          <span className={`badge detail__badge ${project.insight_tone}`}>{project.insight}</span>
+          <span className={`badge detail__badge ${project.insight_tone}`}>
+            {localizeInsight(t, project.insight)}
+          </span>
         </div>
         <div className="detail__actions detail-actions">
           <div className="detail__metrics metric-strip">
             <span className="tag pill pill--metric">{project.owner_login}</span>
             <span className="tag pill pill--metric">
-              {formatCompact(project.stars_count)} stars
+              {t("projects.detail.stars", {
+                count: formatCompact(project.stars_count, locale),
+              })}
             </span>
             <span className="tag pill pill--metric">
-              confianca {Math.round(project.confidence * 100)}%
+              {t("projects.detail.confidence", {
+                value: Math.round(project.confidence * 100),
+              })}
             </span>
           </div>
           <div className="detail__cta detail-cta-group">
@@ -45,7 +55,7 @@ export function DetailPanel({
               target="_blank"
               rel="noreferrer"
             >
-              Ver repositorio
+              {t("projects.detail.viewRepository")}
             </a>
             <button
               className={`watch-button detail__watch-button ${saved ? "is-saved watch-button--saved" : ""}`}
@@ -55,11 +65,11 @@ export function DetailPanel({
             >
               {isPending
                 ? saved
-                  ? "Removendo..."
-                  : "Salvando..."
+                  ? t("projects.detail.removing")
+                  : t("projects.detail.saving")
                 : saved
-                  ? "Remover da watchlist"
-                  : "Salvar na watchlist"}
+                  ? t("projects.detail.removeWatchlist")
+                  : t("projects.detail.saveWatchlist")}
             </button>
           </div>
         </div>
@@ -67,25 +77,25 @@ export function DetailPanel({
 
       <section className="detail__grid detail-grid">
         <article className="detail__metric detail-metric">
-          <span>Score total</span>
+          <span>{t("projects.detail.totalScore")}</span>
           <strong>{project.metrics.score}</strong>
         </article>
         <article className="detail__metric detail-metric">
-          <span>Tracao</span>
+          <span>{t("projects.detail.traction")}</span>
           <strong>{project.metrics.traction}</strong>
         </article>
         <article className="detail__metric detail-metric">
-          <span>Atividade</span>
+          <span>{t("projects.detail.activity")}</span>
           <strong>{project.metrics.activity}</strong>
         </article>
         <article className="detail__metric detail-metric">
-          <span>Potencial comercial</span>
+          <span>{t("projects.detail.commercialPotential")}</span>
           <strong>{project.metrics.commercial}</strong>
         </article>
       </section>
 
       <section className="detail__block detail-block">
-        <h4>Por que apareceu</h4>
+        <h4>{t("projects.detail.whyAppeared")}</h4>
         <ul className="detail__list detail-list">
           {project.signals.map((signal) => (
             <li key={signal}>{signal}</li>
@@ -94,7 +104,7 @@ export function DetailPanel({
       </section>
 
       <section className="detail__block detail-block">
-        <h4>Insight acionavel</h4>
+        <h4>{t("projects.detail.actionableInsight")}</h4>
         <p className="detail__summary detail-summary">{project.insight_note}</p>
         <ul className="detail__list detail-list">
           {project.commercial_signals.map((signal) => (
@@ -104,7 +114,7 @@ export function DetailPanel({
       </section>
 
       <section className="detail__block detail-block">
-        <h4>Riscos a validar</h4>
+        <h4>{t("projects.detail.risks")}</h4>
         <ul className="detail__list detail-list">
           {project.risks.map((risk) => (
             <li key={risk}>{risk}</li>

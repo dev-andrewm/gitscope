@@ -1,5 +1,6 @@
 import { PaginationBar } from "../layout/PaginationBar.jsx";
 import { ProjectCard } from "./ProjectCard.jsx";
+import { useI18n } from "../../i18n/i18n.jsx";
 
 export function ProjectsBoard({
   projects,
@@ -15,20 +16,25 @@ export function ProjectsBoard({
   onPageSizeChange,
   onSelectProject,
 }) {
+  const { t } = useI18n();
+  const rangeStart = Math.min(totalProjects, (page - 1) * pageSize + 1);
+  const rangeEnd = Math.min(totalProjects, page * pageSize);
+
   return (
     <section className="workspace__board board panel">
       <div className="section-heading section-head">
         <div>
-          <p className="eyebrow">Radar ativo</p>
-          <h3>Projetos descobertos</h3>
+          <p className="eyebrow">{t("projects.board.eyebrow")}</p>
+          <h3>{t("projects.board.title")}</h3>
         </div>
         <span className="counter-chip pill pill--counter">
           {totalProjects
-            ? `${Math.min(totalProjects, (page - 1) * pageSize + 1)}-${Math.min(
-                totalProjects,
-                page * pageSize
-              )} de ${totalProjects}`
-            : "0 resultados"}
+            ? t("projects.board.range", {
+                start: rangeStart,
+                end: rangeEnd,
+                total: totalProjects,
+              })
+            : t("projects.board.zeroResults")}
         </span>
       </div>
 
@@ -45,7 +51,7 @@ export function ProjectsBoard({
 
       <div className="radar-list project-list">
         {isLoading ? (
-          <div className="empty-state">Carregando radar...</div>
+          <div className="empty-state">{t("projects.board.loading")}</div>
         ) : projects.length ? (
           projects.map((project) => (
             <ProjectCard
@@ -57,10 +63,7 @@ export function ProjectsBoard({
             />
           ))
         ) : (
-          <div className="empty-state">
-            Nenhum projeto bateu com os filtros atuais. Tente reduzir o score minimo
-            ou limpar a busca.
-          </div>
+          <div className="empty-state">{t("projects.board.empty")}</div>
         )}
       </div>
 

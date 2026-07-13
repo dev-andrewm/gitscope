@@ -695,6 +695,42 @@ Conclusão:
 - pipeline e tabela de regras foram traduzidos nos três idiomas
 - teste de paridade garante que todos os catálogos possuam as mesmas chaves
 
+## Bloco 21: Internacionalização da Experiência Principal
+
+Status: `Done`
+
+Objetivo:
+
+- disponibilizar busca, filtros, resultados e leitura contextual nos três idiomas
+
+Tarefas:
+
+95. Traduzir busca e seletor de categoria.
+96. Traduzir filtros ativos, ordenação, score, watchlist e linguagens.
+97. Traduzir paginação, contadores e estados de carregamento/vazio.
+98. Traduzir rótulos e ações dos cards de projetos.
+99. Traduzir modal contextual, métricas e ações de watchlist.
+100. Localizar taxonomias canônicas sem alterar os valores enviados à API.
+101. Formatar números compactos conforme o idioma ativo.
+102. Adicionar testes de tradução, taxonomia e formatação regional.
+
+Entregáveis:
+
+- experiência principal localizada em português, inglês e espanhol
+
+Critério de saída:
+
+- troca de idioma atualiza controles, resultados e modal sem alterar filtros ou dados
+
+Conclusão:
+
+- busca, categorias, filtros, ordenação e linguagem foram internacionalizados
+- paginação, estados vazios e contadores agora acompanham o idioma ativo
+- cards e leitura contextual usam rótulos, ações e números localizados
+- insights e categorias do backend são traduzidos apenas para exibição
+- valores canônicos permanecem intactos nas consultas à API
+- testes cobrem paridade, taxonomias, interpolação e formatação regional
+
 ## Ordem Recomendada
 
 1. Bloco 1
@@ -717,6 +753,7 @@ Conclusão:
 18. Bloco 18
 19. Bloco 19
 20. Bloco 20
+21. Bloco 21
 
 ## Lote Inicial Recomendado
 

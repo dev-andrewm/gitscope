@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 
 import { formatCompact } from "../../utils/formatters.js";
+import { useI18n } from "../../i18n/i18n.jsx";
 
 export function LanguageFilterPanel({ options, selectedValues, onToggleLanguage, onClearLanguages }) {
+  const { locale, t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -19,10 +21,10 @@ export function LanguageFilterPanel({ options, selectedValues, onToggleLanguage,
   const selectedCount = selectedValues.length;
   const selectedSummary =
     selectedCount === 0
-      ? "Todas"
+      ? t("projects.filters.allLanguages")
       : selectedCount === 1
         ? selectedValues[0]
-        : `${selectedCount} selecionadas`;
+        : t("projects.filters.selectedLanguages", { count: selectedCount });
 
   return (
     <div className="filter-sidebar__block filter-sidebar__block--language">
@@ -34,7 +36,9 @@ export function LanguageFilterPanel({ options, selectedValues, onToggleLanguage,
           onClick={() => setIsOpen((current) => !current)}
         >
           <span className="accordion-filter__heading">
-            <span className="filter-sidebar__label">Linguagem</span>
+            <span className="filter-sidebar__label">
+              {t("projects.filters.language")}
+            </span>
             <span className="accordion-filter__summary">{selectedSummary}</span>
           </span>
           <span className="accordion-filter__caret" aria-hidden="true">
@@ -48,7 +52,7 @@ export function LanguageFilterPanel({ options, selectedValues, onToggleLanguage,
               <input
                 className="accordion-filter__search"
                 type="search"
-                placeholder="Buscar linguagem"
+                placeholder={t("projects.filters.searchLanguage")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -58,11 +62,15 @@ export function LanguageFilterPanel({ options, selectedValues, onToggleLanguage,
                 onClick={onClearLanguages}
                 disabled={!selectedCount}
               >
-                Limpar
+                {t("projects.filters.clear")}
               </button>
             </div>
 
-            <div className="accordion-filter__options" role="group" aria-label="Filtrar por linguagem">
+            <div
+              className="accordion-filter__options"
+              role="group"
+              aria-label={t("projects.filters.languageGroup")}
+            >
               {visibleOptions.length ? (
                 visibleOptions.map((option) => {
                   const isSelected = selectedValues.includes(option.value);
@@ -71,7 +79,9 @@ export function LanguageFilterPanel({ options, selectedValues, onToggleLanguage,
                     <label className="language-option" key={option.value}>
                       <span className="language-option__meta">
                         <span className="language-option__name">{option.value}</span>
-                        <span className="language-option__count">{formatCompact(option.count)}</span>
+                        <span className="language-option__count">
+                          {formatCompact(option.count, locale)}
+                        </span>
                       </span>
                       <input
                         className="language-option__checkbox"
@@ -83,7 +93,9 @@ export function LanguageFilterPanel({ options, selectedValues, onToggleLanguage,
                   );
                 })
               ) : (
-                <p className="filter-sidebar__hint">Nenhuma linguagem encontrada.</p>
+                <p className="filter-sidebar__hint">
+                  {t("projects.filters.noLanguages")}
+                </p>
               )}
             </div>
           </div>

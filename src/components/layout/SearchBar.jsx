@@ -1,4 +1,5 @@
 import { CategoryFilterMenu } from "../filters/CategoryFilterMenu.jsx";
+import { useI18n } from "../../i18n/i18n.jsx";
 
 export function SearchBar({
   search,
@@ -8,22 +9,24 @@ export function SearchBar({
   category,
   onCategoryChange,
 }) {
+  const { t } = useI18n();
+
   return (
     <section className="search-bar panel">
       <form className="search-bar__group control-group" onSubmit={onSubmitSearch}>
-        <label htmlFor="search-input">Buscar projeto</label>
+        <label htmlFor="search-input">{t("projects.search.label")}</label>
         <div className="search-input-wrap">
           <input
             id="search-input"
             type="search"
-            placeholder="Ex.: support, observability, shopify..."
+            placeholder={t("projects.search.placeholder")}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
           />
           <button
             className="search-input-wrap__button"
             type="submit"
-            aria-label="Buscar projetos"
+            aria-label={t("projects.search.submit")}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path

@@ -1,5 +1,7 @@
 import { ActiveFilterChip } from "../filters/ActiveFilterChip.jsx";
 import { LanguageFilterPanel } from "../filters/LanguageFilterPanel.jsx";
+import { useI18n } from "../../i18n/i18n.jsx";
+import { localizeInsight } from "../../i18n/project-labels.js";
 
 export function FilterSidebar({
   activeFilters,
@@ -18,13 +20,15 @@ export function FilterSidebar({
   onToggleLanguage,
   onClearLanguages,
 }) {
+  const { t } = useI18n();
+
   return (
     <aside className="filter-sidebar panel">
       <div className="filter-sidebar__section">
         <div className="section-heading section-head filter-sidebar__header">
           <div>
-            <p className="eyebrow">Filtros ativos</p>
-            <h3>Critérios aplicados</h3>
+            <p className="eyebrow">{t("projects.filters.active")}</p>
+            <h3>{t("projects.filters.applied")}</h3>
           </div>
           <button
             className="ghost-button button button--ghost"
@@ -32,7 +36,7 @@ export function FilterSidebar({
             onClick={onClearFilters}
             disabled={!activeFilters.length}
           >
-            Limpar tudo
+            {t("projects.filters.clearAll")}
           </button>
         </div>
 
@@ -48,7 +52,7 @@ export function FilterSidebar({
             ))
           ) : (
             <p className="filter-sidebar__empty">
-              Nenhum filtro avancado ativo.
+              {t("projects.filters.noneActive")}
             </p>
           )}
         </div>
@@ -56,7 +60,7 @@ export function FilterSidebar({
 
       <div className="filter-sidebar__section">
         <div className="filter-sidebar__block">
-          <label htmlFor="action-filter">Insight</label>
+          <label htmlFor="action-filter">{t("projects.filters.insight")}</label>
           <select
             id="action-filter"
             value={insight}
@@ -64,29 +68,31 @@ export function FilterSidebar({
           >
             {insights.map((item) => (
               <option key={item} value={item}>
-                {item === "all" ? "Todos os insights" : item}
+                {item === "all"
+                  ? t("projects.filters.allInsights")
+                  : localizeInsight(t, item)}
               </option>
             ))}
           </select>
         </div>
 
         <div className="filter-sidebar__block">
-          <label htmlFor="sort-select">Ordenar por</label>
+          <label htmlFor="sort-select">{t("projects.filters.sortBy")}</label>
           <select
             id="sort-select"
             value={sortBy}
             onChange={(event) => onSortChange(event.target.value)}
           >
-            <option value="score">Maior score</option>
-            <option value="growth">Maior crescimento</option>
-            <option value="stars">Mais stars</option>
-            <option value="recent">Mais recente</option>
+            <option value="score">{t("projects.filters.sortScore")}</option>
+            <option value="growth">{t("projects.filters.sortGrowth")}</option>
+            <option value="stars">{t("projects.filters.sortStars")}</option>
+            <option value="recent">{t("projects.filters.sortRecent")}</option>
           </select>
         </div>
 
         <div className="filter-sidebar__block filter-sidebar__block--range">
           <label htmlFor="score-range">
-            Score minimo <span>{minScore}</span>
+            {t("projects.filters.minScore")} <span>{minScore}</span>
           </label>
           <input
             id="score-range"
@@ -99,20 +105,22 @@ export function FilterSidebar({
         </div>
 
         <div className="filter-sidebar__block filter-sidebar__block--toggle">
-          <span className="filter-sidebar__label">Watchlist</span>
+          <span className="filter-sidebar__label">{t("projects.filters.watchlist")}</span>
           <button
             className={`toggle-switch ${showOnlyWatchlist ? "is-active" : ""}`}
             type="button"
             role="switch"
             aria-checked={showOnlyWatchlist}
-            aria-label="Alternar filtro de watchlist"
+            aria-label={t("projects.filters.toggleWatchlist")}
             onClick={onToggleWatchlist}
           >
             <span className="toggle-switch__track" aria-hidden="true">
               <span className="toggle-switch__thumb"></span>
             </span>
             <span className="toggle-switch__label">
-              {showOnlyWatchlist ? "Ativo" : "Desativado"}
+              {showOnlyWatchlist
+                ? t("projects.filters.activeState")
+                : t("projects.filters.inactiveState")}
             </span>
           </button>
         </div>

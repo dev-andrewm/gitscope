@@ -10,6 +10,7 @@ import { useProjectDetail } from "./hooks/useProjectDetail.js";
 import { useProjectFilters } from "./hooks/useProjectFilters.js";
 import { useProjectsDashboard } from "./hooks/useProjectsDashboard.js";
 import { useI18n } from "./i18n/i18n.jsx";
+import { localizeInsight } from "./i18n/project-labels.js";
 
 export function DashboardApp({ user, onLogout }) {
   const { t } = useI18n();
@@ -265,26 +266,30 @@ export function DashboardApp({ user, onLogout }) {
           >
             <div className="detail-modal__header section-heading section-head">
               <div>
-                <p className="eyebrow">Leitura contextual</p>
-                <h3 id="detail-modal-title">Detalhes do projeto</h3>
+                <p className="eyebrow">{t("projects.modal.eyebrow")}</p>
+                <h3 id="detail-modal-title">{t("projects.modal.title")}</h3>
               </div>
               <div className="detail-modal__header-actions">
                 <span className="counter-chip pill pill--counter">
-                  {detail.detailProject ? detail.detailProject.insight : "Carregando..."}
+                  {detail.detailProject
+                    ? localizeInsight(t, detail.detailProject.insight)
+                    : t("projects.modal.loading")}
                 </span>
                 <button
                   className="ghost-button button button--ghost detail-modal__close"
                   type="button"
                   onClick={detail.closeDetail}
                 >
-                  Fechar
+                  {t("projects.modal.close")}
                 </button>
               </div>
             </div>
 
             <div className="detail-modal__body">
               {detail.isLoadingDetail && detail.selectedId ? (
-                <div className="detail-content empty-state">Carregando detalhes...</div>
+                <div className="detail-content empty-state">
+                  {t("projects.modal.loadingDetails")}
+                </div>
               ) : (
                 <DetailPanel
                   project={detail.detailProject}

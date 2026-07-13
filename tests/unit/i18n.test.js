@@ -1,6 +1,11 @@
 import { normalizeLocale, translate } from "../../src/i18n/i18n.jsx";
 import { getAuthErrorTranslationKey } from "../../src/i18n/auth-errors.js";
 import { dictionaries, supportedLocales } from "../../src/i18n/locales.js";
+import {
+  localizeCategory,
+  localizeInsight,
+} from "../../src/i18n/project-labels.js";
+import { formatCompact } from "../../src/utils/formatters.js";
 
 describe("i18n", () => {
   test("normalizes unsupported locales to the default locale", () => {
@@ -71,6 +76,31 @@ describe("i18n", () => {
     expect(translate("es", "dashboard.method.insights.monitorar.label")).toBe(
       "Monitorear"
     );
+  });
+
+  test("localizes canonical project taxonomies without changing unknown values", () => {
+    const english = (key, params) => translate("en", key, params);
+    const spanish = (key, params) => translate("es", key, params);
+
+    expect(localizeInsight(english, "Analisar esta semana")).toBe(
+      "Analyze this week"
+    );
+    expect(localizeCategory(spanish, "IA / Devtools")).toBe(
+      "IA / Herramientas de desarrollo"
+    );
+    expect(localizeCategory(english, "Custom category")).toBe("Custom category");
+  });
+
+  test("translates project controls and formats compact numbers by locale", () => {
+    expect(translate("en", "projects.pagination.status", {
+      page: 2,
+      totalPages: 8,
+    })).toBe("Page 2 of 8");
+    expect(translate("es", "projects.detail.saveWatchlist")).toBe(
+      "Guardar en la watchlist"
+    );
+    expect(formatCompact(1200, "en")).toBe("1.2K");
+    expect(formatCompact(1200, "pt-BR").replace(/\s/g, " ")).toBe("1,2 mil");
   });
 });
 
