@@ -11,7 +11,7 @@ export function useAuthSession() {
     status: "checking",
     user: null,
     expiresAt: "",
-    error: "",
+    error: null,
   });
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function useAuthSession() {
           status: response.authenticated ? "authenticated" : "anonymous",
           user: response.user || null,
           expiresAt: response.session_expires_at || "",
-          error: "",
+          error: null,
         });
       } catch (error) {
         if (!cancelled) {
@@ -37,7 +37,7 @@ export function useAuthSession() {
             status: "anonymous",
             user: null,
             expiresAt: "",
-            error: error.message || "Nao foi possivel validar sua sessao.",
+            error,
           });
         }
       }
@@ -61,7 +61,7 @@ export function useAuthSession() {
       status: "authenticated",
       user: response.user,
       expiresAt: response.session_expires_at,
-      error: "",
+      error: null,
     });
 
     return response;
@@ -73,7 +73,7 @@ export function useAuthSession() {
       status: "anonymous",
       user: null,
       expiresAt: "",
-      error: "",
+      error: null,
     });
   }, []);
 

@@ -619,6 +619,39 @@ Conclusão:
 - `localStorage` e atributo `lang` do documento passaram a refletir o idioma escolhido
 - testes unitários cobrem normalização, tradução e fallback
 
+## Bloco 19: Internacionalização do Login e Autenticação
+
+Status: `Done`
+
+Objetivo:
+
+- oferecer todo o fluxo de acesso em português, inglês e espanhol
+
+Tarefas:
+
+82. Traduzir apresentação, campos, botões e estados da tela de login.
+83. Traduzir a validação inicial da sessão.
+84. Traduzir feedback de envio, validação, expiração e excesso de tentativas.
+85. Preservar códigos de erro da API para tradução segura no frontend.
+86. Formatar o horário de expiração conforme o idioma ativo.
+87. Adicionar testes das traduções e do mapeamento de erros de autenticação.
+
+Entregáveis:
+
+- login e autenticação totalmente localizados nos três idiomas suportados
+
+Critério de saída:
+
+- troca de idioma atualiza imediatamente textos e feedbacks, com testes/build passando
+
+Conclusão:
+
+- todos os textos do login e da validação de sessão foram adicionados aos catálogos
+- mensagens de sucesso e erro agora acompanham o idioma selecionado em tempo real
+- códigos e status de erro da API são preservados e mapeados para mensagens localizadas
+- horário de validade do código usa a formatação regional do idioma ativo
+- testes cobrem textos, interpolação e erros de autenticação
+
 ## Ordem Recomendada
 
 1. Bloco 1
@@ -639,6 +672,7 @@ Conclusão:
 16. Bloco 16
 17. Bloco 17
 18. Bloco 18
+19. Bloco 19
 
 ## Lote Inicial Recomendado
 

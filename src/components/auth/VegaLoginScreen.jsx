@@ -1,27 +1,32 @@
 import { useState } from "react";
 import { LanguageSelector } from "../i18n/LanguageSelector.jsx";
+import { getAuthErrorTranslationKey } from "../../i18n/auth-errors.js";
+import { useI18n } from "../../i18n/i18n.jsx";
 
-export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" }) {
+export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = null }) {
+  const { locale, t } = useI18n();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState("email");
   const [expiresAt, setExpiresAt] = useState("");
-  const [feedback, setFeedback] = useState(initialError);
+  const [feedbackKey, setFeedbackKey] = useState("");
+  const [feedbackError, setFeedbackError] = useState(initialError);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleRequestCode(event) {
     event.preventDefault();
     setIsSubmitting(true);
-    setFeedback("");
+    setFeedbackKey("");
+    setFeedbackError(null);
 
     try {
       const response = await onSendCode(email);
       setEmail(response.email);
       setExpiresAt(response.expires_at);
       setStep("code");
-      setFeedback("Codigo enviado. Verifique seu email para continuar.");
+      setFeedbackKey("auth.codeSent");
     } catch (error) {
-      setFeedback(error.message || "Nao foi possivel enviar o codigo.");
+      setFeedbackError(error);
     } finally {
       setIsSubmitting(false);
     }
@@ -30,23 +35,34 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
   async function handleVerifyCode(event) {
     event.preventDefault();
     setIsSubmitting(true);
-    setFeedback("");
+    setFeedbackKey("");
+    setFeedbackError(null);
 
     try {
       await onVerifyCode({ email, code });
     } catch (error) {
-      setFeedback(error.message || "Codigo invalido ou expirado.");
+      setFeedbackError(error);
     } finally {
       setIsSubmitting(false);
     }
   }
 
   const expiresAtLabel = expiresAt
-    ? new Intl.DateTimeFormat("pt-BR", {
+    ? new Intl.DateTimeFormat(locale, {
         hour: "2-digit",
         minute: "2-digit",
       }).format(new Date(expiresAt))
     : "";
+  const feedback = feedbackKey
+    ? t(feedbackKey)
+    : feedbackError
+      ? t(
+          getAuthErrorTranslationKey(
+            feedbackError,
+            step === "email" ? "auth.errors.requestCode" : "auth.errors.verifyCode"
+          )
+        )
+      : "";
 
   return (
     <div className="auth-screen">
@@ -58,12 +74,9 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
           <LanguageSelector className="language-selector--auth" />
 
           <div className="auth-card__brand">
-            <p className="eyebrow">Acesso protegido</p>
+            <p className="eyebrow">{t("auth.protectedAccess")}</p>
             <h1>GitScope</h1>
-            <p>
-              Informe seu email para receber um codigo temporario. O radar so
-              carrega depois que a sessao for confirmada.
-            </p>
+            <p>{t("auth.introduction")}</p>
           </div>
 
           <form
@@ -71,11 +84,11 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
             onSubmit={step === "email" ? handleRequestCode : handleVerifyCode}
           >
             <label className="auth-form__field">
-              <span>Email</span>
+              <span>{t("auth.email")}</span>
               <input
                 type="email"
                 autoComplete="email"
-                placeholder="voce@empresa.com"
+                placeholder={t("auth.emailPlaceholder")}
                 value={email}
                 disabled={isSubmitting || step === "code"}
                 onChange={(event) => setEmail(event.target.value)}
@@ -85,7 +98,7 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
 
             {step === "code" ? (
               <label className="auth-form__field">
-                <span>Codigo de acesso</span>
+                <span>{t("auth.accessCode")}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -106,7 +119,9 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
             ) : null}
 
             {expiresAtLabel ? (
-              <p className="auth-form__hint">Codigo valido ate {expiresAtLabel}.</p>
+              <p className="auth-form__hint">
+                {t("auth.codeValidUntil", { time: expiresAtLabel })}
+              </p>
             ) : null}
 
             <div className="auth-form__actions">
@@ -118,19 +133,20 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = "" })
                   onClick={() => {
                     setStep("email");
                     setCode("");
-                    setFeedback("");
+                    setFeedbackKey("");
+                    setFeedbackError(null);
                   }}
                 >
-                  Trocar email
+                  {t("auth.changeEmail")}
                 </button>
               ) : null}
 
               <button className="auth-form__submit" type="submit" disabled={isSubmitting}>
                 {isSubmitting
-                  ? "Aguarde..."
+                  ? t("auth.wait")
                   : step === "email"
-                    ? "Enviar codigo"
-                    : "Entrar no GitScope"}
+                    ? t("auth.sendCode")
+                    : t("auth.signIn")}
               </button>
             </div>
           </form>

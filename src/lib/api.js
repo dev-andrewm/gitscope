@@ -101,6 +101,15 @@
  * @param {RequestInit} [options]
  * @returns {Promise<T>}
  */
+export class ApiError extends Error {
+  constructor(message, { code = "", status = 0 } = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
 async function request(path, options = {}) {
   let response;
 
@@ -114,16 +123,24 @@ async function request(path, options = {}) {
       ...options,
     });
   } catch (error) {
-    throw new Error(
+    throw new ApiError(
       path.startsWith("/api/auth")
         ? "API de autenticacao indisponivel. Verifique se o backend esta rodando."
-        : error.message
+        : error.message,
+      { code: path.startsWith("/api/auth") ? "AUTH_API_UNAVAILABLE" : "" }
     );
   }
 
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload.error || getFallbackErrorMessage(path, response.status));
+    throw new ApiError(payload.error || getFallbackErrorMessage(path, response.status), {
+      code:
+        payload.code ||
+        (path.startsWith("/api/auth") && response.status === 404
+          ? "AUTH_API_NOT_FOUND"
+          : ""),
+      status: response.status,
+    });
   }
 
   return response.json();

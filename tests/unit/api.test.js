@@ -206,6 +206,27 @@ describe("api client", () => {
     await expect(fetchProject("missing-project")).rejects.toThrow("Project not found");
   });
 
+  test("preserves auth error codes for localized feedback", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockJsonResponse(
+        {
+          error: "Codigo invalido ou expirado.",
+          code: "INVALID_CODE",
+        },
+        { ok: false, status: 400 }
+      )
+    );
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      verifyLoginCode({ email: "andre@example.com", code: "000000" })
+    ).rejects.toMatchObject({
+      code: "INVALID_CODE",
+      status: 400,
+    });
+  });
+
   test("throws a fallback error when a failed request has no error payload", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
