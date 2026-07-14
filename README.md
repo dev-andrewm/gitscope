@@ -2,6 +2,8 @@
 
 **An explainable GitHub radar for discovering promising AI projects before they become obvious.**
 
+[![CI](https://github.com/dev-andrewm/gitscope/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-andrewm/gitscope/actions/workflows/ci.yml)
+
 [Open GitScope](https://gitscope.codes)
 
 GitScope collects AI-related repositories from GitHub, classifies them into practical categories, and ranks them using signals such as traction, activity, clarity, and commercial potential. The result is a searchable radar built for product discovery and technical market research rather than a raw GitHub search interface.

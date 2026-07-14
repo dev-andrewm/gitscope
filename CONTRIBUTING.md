@@ -31,8 +31,14 @@ Use one of these prefixes:
 - `test/short-description`
 - `docs/short-description`
 - `chore/short-description`
+- `ci/short-description`
+- `build/short-description`
+- `perf/short-description`
+- `revert/short-description`
 
 Do not commit directly to `main`.
+
+Branch names must use lowercase letters, numbers, dots, underscores, hyphens, or additional path separators. Dependabot and Renovate branches are exempt from the human branch-prefix rule.
 
 ## Commits
 
@@ -43,6 +49,8 @@ feat(filters): add repository age filter
 fix(auth): reject consumed login codes
 test(sync): cover rate-limit fallback
 docs: clarify local database setup
+ci: update pull request checks
+build(deps): update Express
 ```
 
 Each commit should represent one coherent change, avoid unrelated formatting, and leave the project in a testable state. Do not commit generated output, dependencies, environment files, database dumps, credentials, or personal data.
@@ -85,6 +93,8 @@ Keep pull requests focused on one problem. Complete the pull request template an
 - screenshots for desktop and mobile UI changes;
 - migration, security, privacy, deployment, or compatibility impact;
 - linked issues using `Closes #123` when appropriate.
+
+As a default review target, keep the pull request under approximately 400 changed lines excluding generated lockfiles, fixtures, migrations, and mechanical renames. Larger changes should be split when that can be done without creating unsafe intermediate states. If a larger pull request is necessary, explain why in its description.
 
 Draft pull requests are welcome for early technical feedback. A pull request is ready for review only when required checks pass, the description is complete, and no known work remains hidden from reviewers.
 

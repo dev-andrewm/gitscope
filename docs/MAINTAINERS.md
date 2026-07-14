@@ -36,6 +36,17 @@ Production access is separate from GitHub repository access. Write access does n
 
 Emergency changes must still be documented and followed by a reviewed pull request or incident record as soon as the service is stable.
 
+## Repository Merge Settings
+
+Configure the GitHub repository to:
+
+- allow squash merging;
+- disable merge commits and rebase merging;
+- use the pull request title as the default squash commit message;
+- automatically delete head branches after merge.
+
+These settings define a linear, one-change-per-pull-request history. Branch rules and required checks are configured separately as part of the protected-branch policy.
+
 ## Sensitive Operations
 
 Only the repository owner or an explicitly designated maintainer may rotate credentials, change DNS, modify Render services, access production data, alter branch protections, or publish a security advisory.
