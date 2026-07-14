@@ -1,0 +1,19 @@
+# Default ownership
+* @dev-andrewm
+
+# User interface and localization
+/src/ @dev-andrewm
+/index.html @dev-andrewm
+/vite.config.js @dev-andrewm
+
+# API, authentication, persistence, and ingestion
+/server/ @dev-andrewm
+/scripts/ @dev-andrewm
+/shared/ @dev-andrewm
+/db/ @dev-andrewm
+
+# Production and repository governance
+/render.yaml @dev-andrewm
+/.github/ @dev-andrewm
+/SECURITY.md @dev-andrewm
+/docs/SECURITY_BASELINE.md @dev-andrewm

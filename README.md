@@ -131,6 +131,10 @@ npm run build
 
 Tests cover mapping and validation, synchronization idempotency, authentication, protected routes, watchlists, filtering, caching, internationalization, and responsive layout contracts. Real GitHub requests are not allowed in the test suite.
 
+## Contributing
+
+Contributions are welcome through focused issues and pull requests. Read the [contribution guide](./CONTRIBUTING.md), [Code of Conduct](./CODE_OF_CONDUCT.md), and [security policy](./SECURITY.md) before participating.
+
 ## Deployment
 
 The repository includes a [`render.yaml`](./render.yaml) Blueprint that provisions:

@@ -1,0 +1,71 @@
+name: Bug report
+description: Report reproducible incorrect behavior in GitScope
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Do not include credentials, private user data, or undisclosed vulnerabilities.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the problem in one clear sentence.
+      placeholder: The category filter overflows on a narrow mobile screen.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Production at gitscope.codes
+        - Local development
+        - Automated test
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: Include browser, operating system, and device when relevant.
+      placeholder: Brave on iPhone 15, iOS 19
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Open the project radar
+        2. Select a category
+        3. Observe the filter panel
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or safe logs
+      description: Redact emails, tokens, cookies, and personal data before attaching evidence.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched for an existing issue describing this problem.
+          required: true
+        - label: This report does not disclose a security vulnerability or private data.
+          required: true
