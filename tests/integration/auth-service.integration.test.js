@@ -143,4 +143,29 @@ describe("auth service", () => {
       user: null,
     });
   });
+
+  test("deletes the authenticated user and cascades session data", async () => {
+    const authService = await import("../../server/services/auth-service.js");
+
+    await authService.requestLoginCode("user@example.com", {}, { code: "123456" });
+    await authService.verifyLoginCode(
+      "user@example.com",
+      "123456",
+      {},
+      { sessionToken: "session-token" }
+    );
+
+    await expect(
+      authService.deleteAccount("user@example.com", "wrong@example.com")
+    ).rejects.toMatchObject({ code: "ACCOUNT_CONFIRMATION_REQUIRED" });
+    await expect(
+      authService.deleteAccount("user@example.com", "USER@EXAMPLE.COM")
+    ).resolves.toBe(true);
+
+    await expect(pool.query("select count(*)::int as total from users")).resolves
+      .toMatchObject({ rows: [{ total: 0 }] });
+    await expect(
+      pool.query("select count(*)::int as total from auth_sessions")
+    ).resolves.toMatchObject({ rows: [{ total: 0 }] });
+  });
 });

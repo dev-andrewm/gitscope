@@ -210,11 +210,35 @@ main {
   transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
+.ghost-button--danger {
+  border-color: rgba(255, 125, 125, 0.24);
+  color: #ffc0c0;
+}
+
+.privacy-link {
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-underline-offset: 3px;
+}
+
+.privacy-link:hover,
+.privacy-link:focus-visible,
+.auth-card__privacy a:hover,
+.auth-card__privacy a:focus-visible {
+  color: var(--accent-2);
+}
+
 .ghost-button:hover,
 .ghost-button:focus-visible {
   transform: translateY(-1px);
   border-color: rgba(159, 232, 112, 0.45);
   background: rgba(159, 232, 112, 0.09);
+}
+
+.ghost-button.ghost-button--danger:hover,
+.ghost-button.ghost-button--danger:focus-visible {
+  border-color: rgba(255, 125, 125, 0.55);
+  background: rgba(255, 92, 92, 0.1);
 }
 
 .ghost-button:disabled {
@@ -374,6 +398,19 @@ main {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.auth-card__privacy {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  margin: 20px 0 0;
+  text-align: center;
+}
+
+.auth-card__privacy a {
+  color: var(--text);
+  text-underline-offset: 3px;
 }
 
 .panel {

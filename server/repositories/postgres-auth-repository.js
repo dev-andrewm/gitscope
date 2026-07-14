@@ -162,3 +162,16 @@ export async function revokeSession(tokenHash) {
     [tokenHash]
   );
 }
+
+export async function deleteUserByEmail(email) {
+  const result = await query(
+    `
+      delete from users
+      where email = $1
+      returning id
+    `,
+    [email]
+  );
+
+  return Boolean(result.rows[0]);
+}

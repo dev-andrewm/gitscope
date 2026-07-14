@@ -1,6 +1,7 @@
 import {
   addWatchlistItem,
   authUnauthorizedEvent,
+  deleteAccount,
   fetchAuthSession,
   fetchProject,
   fetchProjects,
@@ -177,6 +178,20 @@ describe("api client", () => {
       expect.objectContaining({
         credentials: "include",
         method: "POST",
+      })
+    );
+  });
+
+  test("deletes the account with explicit email confirmation", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 204 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(deleteAccount("andre@example.com")).resolves.toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/account",
+      expect.objectContaining({
+        method: "DELETE",
+        body: JSON.stringify({ confirmation: "andre@example.com" }),
       })
     );
   });

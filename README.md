@@ -3,6 +3,7 @@
 **An explainable GitHub radar for discovering promising AI projects before they become obvious.**
 
 [![CI](https://github.com/dev-andrewm/gitscope/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-andrewm/gitscope/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/dev-andrewm/gitscope/actions/workflows/codeql.yml/badge.svg)](https://github.com/dev-andrewm/gitscope/actions/workflows/codeql.yml)
 
 [Open GitScope](https://gitscope.codes)
 
@@ -131,7 +132,7 @@ npm test -- --run
 npm run build
 ```
 
-Tests cover mapping and validation, synchronization idempotency, authentication, protected routes, watchlists, filtering, caching, internationalization, and responsive layout contracts. Real GitHub requests are not allowed in the test suite.
+Tests cover mapping and validation, synchronization idempotency, authentication, protected routes, persistent quotas, retention, watchlists, filtering, caching, internationalization, and responsive layout contracts. Real GitHub requests are not allowed in the test suite.
 
 ## Contributing
 
@@ -148,7 +149,7 @@ The repository includes a [`render.yaml`](./render.yaml) Blueprint that provisio
 
 Secrets such as `GITHUB_TOKEN`, `RESEND_API_KEY`, and `AUTH_EMAIL_FROM` must be entered directly in Render and are never stored in the Blueprint.
 
-The minimum credential scopes and current personal-data inventory are documented in [`docs/SECURITY_BASELINE.md`](./docs/SECURITY_BASELINE.md).
+The [privacy notice](./PRIVACY.md), [security baseline](./docs/SECURITY_BASELINE.md), [production runbook](./docs/OPERATIONS.md), and [launch checklist](./docs/LAUNCH_CHECKLIST.md) define the current public-operation controls and remaining human verification.
 
 ## License
 

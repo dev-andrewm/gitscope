@@ -30,6 +30,26 @@ export const APP_ORIGIN = process.env.APP_ORIGIN || "";
 export const GITHUB_RATE_LIMIT_LOW_REMAINING = Number(
   process.env.GITHUB_RATE_LIMIT_LOW_REMAINING || 100
 );
+export const USER_DAILY_READ_QUOTA = positiveInteger(
+  process.env.USER_DAILY_READ_QUOTA,
+  500,
+  "USER_DAILY_READ_QUOTA"
+);
+export const AUTH_CODE_RETENTION_DAYS = positiveInteger(
+  process.env.AUTH_CODE_RETENTION_DAYS,
+  7,
+  "AUTH_CODE_RETENTION_DAYS"
+);
+export const AUTH_SESSION_RETENTION_DAYS = positiveInteger(
+  process.env.AUTH_SESSION_RETENTION_DAYS,
+  30,
+  "AUTH_SESSION_RETENTION_DAYS"
+);
+export const USER_USAGE_RETENTION_DAYS = positiveInteger(
+  process.env.USER_USAGE_RETENTION_DAYS,
+  90,
+  "USER_USAGE_RETENTION_DAYS"
+);
 
 export function isDatabaseConfigured() {
   return Boolean(DATABASE_URL);
@@ -45,4 +65,14 @@ export function validateAuthSecret(authSecret, nodeEnv) {
   }
 
   return authSecret;
+}
+
+function positiveInteger(value, fallback, name) {
+  const parsed = Number(value ?? fallback);
+
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`${name} must be a positive integer`);
+  }
+
+  return parsed;
 }

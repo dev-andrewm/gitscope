@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   authUnauthorizedEvent,
+  deleteAccount,
   fetchAuthSession,
   logoutSession,
   requestLoginCode,
@@ -92,6 +93,16 @@ export function useAuthSession() {
     });
   }, []);
 
+  const removeAccount = useCallback(async (email) => {
+    await deleteAccount(email);
+    setSession({
+      status: "anonymous",
+      user: null,
+      expiresAt: "",
+      error: null,
+    });
+  }, []);
+
   return {
     ...session,
     isChecking: session.status === "checking",
@@ -99,5 +110,6 @@ export function useAuthSession() {
     sendCode,
     verifyCode,
     logout,
+    removeAccount,
   };
 }

@@ -28,6 +28,8 @@ services:
         sync: false
       - key: GITHUB_RATE_LIMIT_LOW_REMAINING
         value: "100"
+      - key: USER_DAILY_READ_QUOTA
+        value: "500"
 
   - type: cron
     name: gitscope-sync
@@ -36,7 +38,7 @@ services:
     region: oregon
     schedule: "0 */6 * * *"
     buildCommand: npm ci
-    startCommand: npm run sync:github:ai-broad
+    startCommand: npm run maintenance:retention && npm run sync:github:ai-broad
     envVars:
       - key: NODE_ENV
         value: production
@@ -48,6 +50,12 @@ services:
         sync: false
       - key: GITHUB_RATE_LIMIT_LOW_REMAINING
         value: "100"
+      - key: AUTH_CODE_RETENTION_DAYS
+        value: "7"
+      - key: AUTH_SESSION_RETENTION_DAYS
+        value: "30"
+      - key: USER_USAGE_RETENTION_DAYS
+        value: "90"
 
 databases:
   - name: gitscope-db

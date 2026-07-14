@@ -145,6 +145,16 @@ create table watchlist_items (
   unique (user_id, repository_id)
 );
 
+create table api_usage_daily (
+  user_id bigint not null references users(id) on delete cascade,
+  usage_date date not null,
+  request_count integer not null default 0 check (request_count >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, usage_date)
+);
+
+create index api_usage_daily_date_idx on api_usage_daily (usage_date);
+
 create table collection_jobs (
   id bigserial primary key,
   job_type text not null,

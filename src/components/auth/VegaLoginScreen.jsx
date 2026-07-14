@@ -150,6 +150,13 @@ export function VegaLoginScreen({ onSendCode, onVerifyCode, initialError = null 
               </button>
             </div>
           </form>
+
+          <p className="auth-card__privacy">
+            {t("auth.privacyNotice")} {" "}
+            <a href="/privacy.html" target="_blank" rel="noreferrer">
+              {t("common.privacy")}
+            </a>
+          </p>
         </section>
       </main>
     </div>

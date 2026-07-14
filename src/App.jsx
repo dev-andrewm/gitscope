@@ -7,7 +7,11 @@ export default function App() {
 
   return (
     <AuthGate auth={auth}>
-      <DashboardApp user={auth.user} onLogout={auth.logout} />
+      <DashboardApp
+        user={auth.user}
+        onLogout={auth.logout}
+        onDeleteAccount={auth.removeAccount}
+      />
     </AuthGate>
   );
 }

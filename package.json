@@ -12,6 +12,7 @@
     "db:seed:sample": "node scripts/seed-sample-db.js",
     "db:remove:sample": "node scripts/remove-sample-db.js",
     "db:reclassify:ai": "node scripts/reclassify-ai-db.js",
+    "maintenance:retention": "node scripts/purge-expired-data.js",
     "sync:github": "node scripts/sync-github.js",
     "sync:github:ai-broad": "node scripts/sync-github.js --query-set=ai-broad",
     "sync:worker": "node scripts/sync-worker.js",

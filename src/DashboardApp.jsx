@@ -13,7 +13,7 @@ import { useProjectsDashboard } from "./hooks/useProjectsDashboard.js";
 import { useI18n } from "./i18n/i18n.jsx";
 import { localizeInsight } from "./i18n/project-labels.js";
 
-export function DashboardApp({ user, onLogout }) {
+export function DashboardApp({ user, onLogout, onDeleteAccount }) {
   const { t } = useI18n();
   const filters = useProjectFilters();
   const dashboard = useProjectsDashboard({
@@ -29,6 +29,18 @@ export function DashboardApp({ user, onLogout }) {
     () => Math.max(1, Math.ceil(dashboard.totalProjects / filters.pageSize)),
     [dashboard.totalProjects, filters.pageSize]
   );
+
+  async function handleDeleteAccount() {
+    if (!window.confirm(t("dashboard.topbar.deleteAccountConfirmation"))) {
+      return;
+    }
+
+    try {
+      await onDeleteAccount(user?.email || "");
+    } catch {
+      window.alert(t("dashboard.topbar.deleteAccountFailed"));
+    }
+  }
 
   const statCards = useMemo(() => {
     if (!dashboard.stats) {
@@ -91,6 +103,16 @@ export function DashboardApp({ user, onLogout }) {
             onClick={onLogout}
           >
             {t("dashboard.topbar.logout")}
+          </button>
+          <a className="privacy-link" href="/privacy.html" target="_blank" rel="noreferrer">
+            {t("common.privacy")}
+          </a>
+          <button
+            className="ghost-button ghost-button--danger button button--ghost"
+            type="button"
+            onClick={handleDeleteAccount}
+          >
+            {t("dashboard.topbar.deleteAccount")}
           </button>
         </div>
       </header>

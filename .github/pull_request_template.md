@@ -8,7 +8,7 @@
 
 ## Verification
 
-- [ ] `npm test -- --run`
+- [ ] `npm test`
 - [ ] `npm run build`
 - [ ] Tests were added or updated for behavioral changes
 - [ ] Desktop and mobile behavior were checked for UI changes

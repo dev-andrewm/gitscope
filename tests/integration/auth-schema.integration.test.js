@@ -28,6 +28,11 @@ test("database schema includes auth user, login code, and session structures", a
   await expectColumn("auth_sessions", "csrf_token_hash");
   await expectColumn("auth_sessions", "expires_at");
   await expectColumn("auth_sessions", "revoked_at");
+
+  await expectTable("api_usage_daily");
+  await expectColumn("api_usage_daily", "user_id");
+  await expectColumn("api_usage_daily", "usage_date");
+  await expectColumn("api_usage_daily", "request_count");
 });
 
 async function expectTable(tableName) {

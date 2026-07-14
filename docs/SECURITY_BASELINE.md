@@ -26,12 +26,13 @@ GitScope currently processes the following user-related data:
 | Session-token hash and timestamps | Authenticated sessions and logout | `auth_sessions` |
 | Request IP and user agent | Authentication abuse prevention and session audit context | `auth_login_codes`, `auth_sessions` |
 | Saved repository identifiers | Per-user watchlist | `watchlist_items` |
+| Daily request count | Persistent abuse and cost control | `api_usage_daily` |
 
 Raw login codes and raw session tokens are not stored in PostgreSQL. Repository metadata collected from GitHub is public source data and is kept separately from user identity tables.
 
 ## Required Privacy Controls
 
-- Publish a user-facing privacy notice before broad promotion of the service.
+- Keep the user-facing privacy notice accurate and obtain legal review before broad promotion.
 - State the purposes, retention periods, service providers, and contact channel for user requests.
 - Define automated removal windows for expired login codes, expired or revoked sessions, and authentication metadata.
 - Provide a verified process for account, session, and watchlist deletion requests.
@@ -39,9 +40,11 @@ Raw login codes and raw session tokens are not stored in PostgreSQL. Repository 
 - Avoid logging login codes in production and redact credentials and personal data from operational logs.
 - Document backup retention and ensure deleted personal data eventually expires from backups.
 
-## Current Gaps
+## Implemented Controls
 
-The application expires codes and sessions logically, but it does not yet purge old authentication rows automatically. Account deletion, formal retention periods, and the public privacy notice remain release requirements before wider user acquisition.
+The scheduled maintenance job purges expired authentication and quota records using documented retention periods. Authenticated users can delete their account and dependent live data, and the product links a public privacy notice before login and from the dashboard.
+
+Legal review, a dedicated privacy contact channel, backup restore verification, and provider-level security settings remain human launch requirements tracked in [`docs/LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md).
 
 ## Verification
 

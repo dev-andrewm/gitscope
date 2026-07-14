@@ -16,6 +16,7 @@ export const dictionaries = {
       pageTitle: "GitScope | Radar de projetos de IA",
       pageDescription:
         "Descubra e acompanhe projetos de inteligência artificial em crescimento no GitHub.",
+      privacy: "Privacidade",
     },
     auth: {
       protectedAccess: "Acesso protegido",
@@ -32,6 +33,7 @@ export const dictionaries = {
       signIn: "Entrar no GitScope",
       validatingSession: "Validando sessão",
       validatingAccess: "Aguarde enquanto verificamos seu acesso.",
+      privacyNotice: "Ao continuar, você confirma que leu a política de privacidade.",
       errors: {
         invalidEmail: "Informe um email válido para continuar.",
         invalidCode: "Código inválido ou expirado.",
@@ -60,6 +62,10 @@ export const dictionaries = {
         showAll: "Ver radar completo",
         showWatchlist: "Ver watchlist",
         logout: "Sair",
+        deleteAccount: "Excluir conta",
+        deleteAccountConfirmation:
+          "Excluir permanentemente sua conta, sessões e watchlist? Esta ação não pode ser desfeita.",
+        deleteAccountFailed: "Não foi possível excluir sua conta. Tente novamente.",
       },
       hero: {
         eyebrow: "Radar de projetos de IA",
@@ -249,6 +255,7 @@ export const dictionaries = {
       pageTitle: "GitScope | AI project radar",
       pageDescription:
         "Discover and track growing artificial intelligence projects on GitHub.",
+      privacy: "Privacy",
     },
     auth: {
       protectedAccess: "Protected access",
@@ -265,6 +272,7 @@ export const dictionaries = {
       signIn: "Sign in to GitScope",
       validatingSession: "Validating session",
       validatingAccess: "Please wait while we verify your access.",
+      privacyNotice: "By continuing, you confirm that you have read the privacy notice.",
       errors: {
         invalidEmail: "Enter a valid email to continue.",
         invalidCode: "Invalid or expired code.",
@@ -293,6 +301,10 @@ export const dictionaries = {
         showAll: "View full radar",
         showWatchlist: "View watchlist",
         logout: "Sign out",
+        deleteAccount: "Delete account",
+        deleteAccountConfirmation:
+          "Permanently delete your account, sessions, and watchlist? This action cannot be undone.",
+        deleteAccountFailed: "We could not delete your account. Try again.",
       },
       hero: {
         eyebrow: "AI project radar",
@@ -480,6 +492,7 @@ export const dictionaries = {
       pageTitle: "GitScope | Radar de proyectos de IA",
       pageDescription:
         "Descubre y sigue proyectos de inteligencia artificial en crecimiento en GitHub.",
+      privacy: "Privacidad",
     },
     auth: {
       protectedAccess: "Acceso protegido",
@@ -496,6 +509,7 @@ export const dictionaries = {
       signIn: "Entrar a GitScope",
       validatingSession: "Validando sesión",
       validatingAccess: "Espera mientras verificamos tu acceso.",
+      privacyNotice: "Al continuar, confirmas que leíste el aviso de privacidad.",
       errors: {
         invalidEmail: "Ingresa un correo válido para continuar.",
         invalidCode: "Código inválido o vencido.",
@@ -524,6 +538,10 @@ export const dictionaries = {
         showAll: "Ver radar completo",
         showWatchlist: "Ver watchlist",
         logout: "Salir",
+        deleteAccount: "Eliminar cuenta",
+        deleteAccountConfirmation:
+          "¿Eliminar permanentemente tu cuenta, sesiones y watchlist? Esta acción no se puede deshacer.",
+        deleteAccountFailed: "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
       },
       hero: {
         eyebrow: "Radar de proyectos de IA",

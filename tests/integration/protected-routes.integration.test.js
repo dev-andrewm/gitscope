@@ -25,6 +25,7 @@ describe("protected HTTP routes", () => {
     ["GET", "/api/watchlist"],
     ["POST", "/api/watchlist"],
     ["DELETE", "/api/watchlist/example"],
+    ["DELETE", "/api/account"],
   ])("returns 401 for unauthenticated %s %s", async (method, path) => {
     const response = await fetch(`${baseUrl}${path}`, {
       method,

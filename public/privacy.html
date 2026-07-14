@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>GitScope | Privacidade</title>
+    <style>
+      :root { color-scheme: dark; font-family: Georgia, "Times New Roman", serif; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: radial-gradient(circle at top, #123b3c 0, #07191e 42%, #041015 100%); color: #eef8f4; }
+      main { width: min(860px, calc(100% - 32px)); margin: 40px auto; padding: clamp(24px, 5vw, 56px); border: 1px solid #315358; border-radius: 28px; background: rgba(6, 25, 30, 0.92); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.32); }
+      h1 { margin-top: 0; font-size: clamp(2.4rem, 8vw, 5.4rem); line-height: 0.95; }
+      h2 { margin-top: 2.2rem; color: #8cebd8; }
+      p, li { color: #b7cbc7; font-family: "Trebuchet MS", sans-serif; line-height: 1.7; }
+      a { color: #9af0de; }
+      nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+      nav a { border: 1px solid #315358; border-radius: 999px; padding: 8px 12px; text-decoration: none; }
+      section { padding-top: 10px; }
+      .meta { color: #83a7a3; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Idiomas">
+        <a href="#pt">Português</a><a href="#en">English</a><a href="#es">Español</a>
+        <a href="/">GitScope</a>
+      </nav>
+      <h1>Privacidade</h1>
+      <p class="meta">Versão de 14 de julho de 2026</p>
+
+      <section id="pt">
+        <h2>Português</h2>
+        <p>O GitScope usa seu email para autenticação por código, mantém sessões protegidas e associa sua watchlist e sua quota diária à sua conta. Também registra IP e agente do navegador durante a autenticação para prevenção de abuso.</p>
+        <p>Os dados são processados no Render (aplicação e PostgreSQL) e no Resend (entrega do código). Metadados públicos de repositórios vêm do GitHub. Não vendemos dados pessoais nem fazemos busca em tempo real no GitHub durante suas consultas.</p>
+        <p>Códigos expirados são removidos após 7 dias, sessões expiradas ou revogadas após 30 dias e contadores diários após 90 dias. Backups seguem a retenção do provedor. Você pode excluir sua conta no painel; a exclusão remove conta, sessões, watchlist e contadores ativos.</p>
+      </section>
+
+      <section id="en" lang="en">
+        <h2>English</h2>
+        <p>GitScope uses your email for code-based authentication, keeps protected sessions, and associates your watchlist and daily quota with your account. IP address and browser user agent are also recorded during authentication for abuse prevention.</p>
+        <p>Data is processed by Render (application and PostgreSQL) and Resend (code delivery). Public repository metadata comes from GitHub. We do not sell personal data or query GitHub in real time during your searches.</p>
+        <p>Expired codes are removed after 7 days, expired or revoked sessions after 30 days, and daily counters after 90 days. Backups follow the provider retention policy. You can delete your account from the dashboard; deletion removes the account, sessions, watchlist, and active counters.</p>
+      </section>
+
+      <section id="es" lang="es">
+        <h2>Español</h2>
+        <p>GitScope usa tu correo para la autenticación por código, mantiene sesiones protegidas y asocia tu watchlist y cuota diaria con tu cuenta. También registra la IP y el agente del navegador durante la autenticación para prevenir abusos.</p>
+        <p>Render procesa los datos de la aplicación y PostgreSQL, y Resend entrega el código. Los metadatos públicos de repositorios provienen de GitHub. No vendemos datos personales ni consultamos GitHub en tiempo real durante tus búsquedas.</p>
+        <p>Los códigos vencidos se eliminan después de 7 días, las sesiones vencidas o revocadas después de 30 días y los contadores diarios después de 90 días. Los backups siguen la retención del proveedor. Puedes eliminar tu cuenta desde el panel; se borran la cuenta, las sesiones, la watchlist y los contadores activos.</p>
+      </section>
+    </main>
+  </body>
+</html>

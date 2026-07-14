@@ -157,6 +157,10 @@ async function request(path, options = {}) {
     });
   }
 
+  if (response.status === 204) {
+    return null;
+  }
+
   return response.json();
 }
 
@@ -273,5 +277,16 @@ export function verifyLoginCode(payload) {
 export function logoutSession() {
   return request("/api/auth/logout", {
     method: "POST",
+  });
+}
+
+/**
+ * @param {string} confirmation
+ * @returns {Promise<null>}
+ */
+export function deleteAccount(confirmation) {
+  return request("/api/account", {
+    method: "DELETE",
+    body: JSON.stringify({ confirmation }),
   });
 }

@@ -176,3 +176,16 @@ export async function logout(token) {
     authenticated: false,
   };
 }
+
+export async function deleteAccount(email, confirmation) {
+  const normalizedEmail = normalizeEmail(email);
+
+  if (normalizeEmail(confirmation) !== normalizedEmail) {
+    throw new AuthError(
+      "Account deletion confirmation does not match",
+      "ACCOUNT_CONFIRMATION_REQUIRED"
+    );
+  }
+
+  return authRepository.deleteUserByEmail(normalizedEmail);
+}
