@@ -142,6 +142,12 @@ The repository includes a [`render.yaml`](./render.yaml) Blueprint that provisio
 
 Secrets such as `GITHUB_TOKEN`, `RESEND_API_KEY`, and `AUTH_EMAIL_FROM` must be entered directly in Render and are never stored in the Blueprint.
 
+The minimum credential scopes and current personal-data inventory are documented in [`docs/SECURITY_BASELINE.md`](./docs/SECURITY_BASELINE.md).
+
+## License
+
+GitScope is available under the [MIT License](./LICENSE).
+
 ## Current Status
 
 GitScope is an active product under development. The public application is functional, but scoring rules, repository coverage, quotas, and operational controls will continue to evolve.

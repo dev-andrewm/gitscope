@@ -21,9 +21,11 @@ export const AUTH_SESSION_TTL_MS = Number(
   process.env.AUTH_SESSION_TTL_MS || 7 * 24 * 60 * 60 * 1000
 );
 export const AUTH_MAX_CODE_ATTEMPTS = Number(process.env.AUTH_MAX_CODE_ATTEMPTS || 5);
-export const AUTH_SECRET =
-  process.env.AUTH_SECRET || "gitscope-local-development-auth-secret";
 export const NODE_ENV = process.env.NODE_ENV || "development";
+export const AUTH_SECRET = validateAuthSecret(
+  process.env.AUTH_SECRET || "gitscope-local-development-auth-secret",
+  NODE_ENV
+);
 export const APP_ORIGIN = process.env.APP_ORIGIN || "";
 export const GITHUB_RATE_LIMIT_LOW_REMAINING = Number(
   process.env.GITHUB_RATE_LIMIT_LOW_REMAINING || 100
@@ -35,4 +37,12 @@ export function isDatabaseConfigured() {
 
 export function isGitHubConfigured() {
   return Boolean(GITHUB_TOKEN);
+}
+
+export function validateAuthSecret(authSecret, nodeEnv) {
+  if (nodeEnv === "production" && String(authSecret || "").length < 32) {
+    throw new Error("AUTH_SECRET must contain at least 32 characters in production");
+  }
+
+  return authSecret;
 }

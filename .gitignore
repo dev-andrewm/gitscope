@@ -2,8 +2,14 @@ node_modules
 dist
 .DS_Store
 .env
-.env.local
+.env.*
+!.env.example
+*.log
+*.dump
+*.backup
+coverage
 ROADMAP.md
 DEVELOPMENT.md
 BACKLOG.md
 AGENTS.md
+SECURITY_AUDIT.md
